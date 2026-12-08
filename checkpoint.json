@@ -8,5 +8,5 @@
   "next_poem_id": 1,
   "updated_at": "2026-12-09T00:20:45+08:00",
   "author_order": "poem_count_desc_id",
-  "next_author_rank": 500
+  "next_author_rank": 0
 }
