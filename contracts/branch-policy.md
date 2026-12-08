@@ -18,14 +18,15 @@
 
 每个模型分支必须自己完成：
 
-1. 按 `source/README.md` 下载两个 `.gz`。
-2. 用 `source/SHA256SUMS` 校验。
+1. 从维护者提供的 staging 目录复制两个 `.gz`（staging 由维护者从 `source-v1` 一次性下载，分支不直接访问 Release；staging 只提供字节，不提供可信校验）。
+2. 用 `main` 的 `source/SHA256SUMS` 校验 `.gz`，再用 `main` 的 `source/MANIFEST.json` 校验解压后 `.db` 的 `sqlite_sha256`；不得使用 staging 附带的校验文件。
 3. 解压并自行抽取作者/诗作/上下文。
-4. 生成自己分支的 `input/manifest.json`，记录源 release、两个库 SHA-256、实际计数、抽取 SQL/脚本、分片哈希。
+4. 生成自己分支的 `input/manifest.json`，记录源 release、`source_commit`、两个库 SHA-256、实际计数、抽取 SQL/脚本、分片哈希。
 
 ```json
 {
   "source_release": "source-v1",
+  "source_commit": "<40位小写十六进制 main commit>",
   "poetry_sha256": "<64位小写十六进制>",
   "annotator_sha256": "<64位小写十六进制>",
   "counts": {

@@ -1,5 +1,7 @@
 {
   "source_release": "source-v1",
+  "source_mode": "release-staged",
+  "source_commit": "<40位小写十六进制 main commit>",
   "poetry_sha256": "<64位小写十六进制>",
   "annotator_sha256": "<64位小写十六进制>",
   "counts": {

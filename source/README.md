@@ -5,11 +5,26 @@
 - `poetry.db.gz`：作者、诗作、朝代、体裁、FTS。
 - `annotator.db.gz`：`Tasks` 表，含作者上下文 `ContextJson`。
 
-`main` 不提供预拆分 JSONL。每个模型分支必须自己下载、校验、解压、抽取，并生成自己的 `input/manifest.json`；不要直接使用其他分支的抽取结果。
+`main` 不提供预拆分 JSONL。源数据由维护者从 Release `source-v1` 一次性 staging 到只读目录；每个模型分支从该目录复制，自行校验、解压、抽取，并生成自己的 `input/manifest.json`；不得直接访问 Release，也不得使用其他分支的抽取结果。
 
-## 下载
+## 维护者 staging（各模型分支的源）
 
-私有仓库需要 fine-grained PAT（`Contents: Read`）。token 只放环境变量，不要写进命令历史或提交。
+维护者下载后放到只读目录，分支只读：
+
+```text
+<staging>/source-v1/
+  poetry.db.gz
+  annotator.db.gz
+```
+
+- 目录 `555`、文件 `444`；
+- staging 只提供 `.gz` 字节，**不提供可信校验文件**；
+- 校验锚点是 `main` 里的 `source/SHA256SUMS` 和 `source/MANIFEST.json`：分支必须用 `main` 的哈希核对收到的 `.gz`，再核对解压后 `.db` 的 `sqlite_sha256`；
+- staging 路径由维护者提供，不写死在仓库里。
+
+## 维护者下载
+
+维护者下载需要 fine-grained PAT（`Contents: Read`）。token 只放环境变量，不要写进命令历史或提交。
 
 私有库的 `releases/download/...` 直链即使带 token 也可能 404；用 GitHub API 的 asset URL。当前 `source-v1` 资产：
 

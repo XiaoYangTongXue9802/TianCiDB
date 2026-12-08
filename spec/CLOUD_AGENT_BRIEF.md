@@ -38,7 +38,7 @@
 ### 0.2 源数据交付（v1.2）
 
 - `main` 不提供预拆分 JSONL。源数据是两个原始 SQLite 的完整快照，放在 GitHub Release `source-v1`：`poetry.db.gz`、`annotator.db.gz`。
-- 每个模型分支必须自己下载、用 `source/SHA256SUMS` 校验、解压，并生成自己的 `input/manifest.json`（源 release、两个库 SHA-256、实际行数、抽取 SQL/脚本、分片哈希）。不得直接使用其他分支的抽取结果。
+- 源数据由维护者从 Release `source-v1` 一次性 staging 到只读目录；staging 只提供 `.gz` 字节。每个模型分支必须自行复制，用 `main` 的 `source/SHA256SUMS` 校验 `.gz`、用 `main` 的 `source/MANIFEST.json` 校验解压后 `.db` 的 `sqlite_sha256`，再解压、抽取，并生成自己的 `input/manifest.json`（源 release、`source_commit`、两个库 SHA-256、实际行数、抽取 SQL/脚本、分片哈希）。分支不直接访问 Release，不得使用 staging 附带的校验文件，也不得使用其他分支的抽取结果。
 - 抽取口径：`poetry.db` 提供作者/诗作/朝代/体裁；`authors_zh_hans.description` 全空，作者小传/上下文从 `annotator.db.Tasks.ContextJson`（`Domain='author'`）读取；`ResponseJson` 是既有模型输出，不是源数据，不得当证据。
 - 基准计数：作者 13,577、诗作 371,313、作者上下文非空 11,288。自己重新 `COUNT(*)`；不一致就停下来报告，不要带着错数继续。
 - 这样每个分支的抽取错误是独立的；不同分支的 `input/manifest.json` 可以互相对账，避免“一家拆错，所有人一起错”。
