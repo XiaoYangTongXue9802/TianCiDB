@@ -1,0 +1,259 @@
+{
+  "source_release": "source-v1",
+  "source_mode": "release-staged",
+  "source_staging": "maintainer-provided",
+  "source_commit": "03053d2605684bba445aa444fc0637942b5fb5c5",
+  "source_anchor_commit": "a36e3da517922ce81710e857c7ddf81a43581fb6",
+  "source_anchor_note": "source/SHA256SUMS 与 source/MANIFEST.json 在 a36e3da 与当前 main 之间字节相同；manifest 字段口径按当前 main（含 03053d2 裁定）执行。",
+  "source_anchor": {
+    "gzip_sums": "source/SHA256SUMS",
+    "sqlite_sums": "source/MANIFEST.json files[].sqlite_sha256"
+  },
+  "poetry_gzip_sha256": "cfb973c91c79eb2af7b2135d3510f8c58f6dbba97275243fc5f06c97bbbf08c9",
+  "annotator_gzip_sha256": "4504ed063476850af864734ff7b47db7ec8bfb049cc4fe72fe9467b7af1ad288",
+  "poetry_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
+  "annotator_sha256": "ca0cfd41c135e649668886deaf73fe9d7225860dfe2debd102e89fc51722847e",
+  "counts": {
+    "authors": 13577,
+    "poems": 371313,
+    "author_tasks": 13637,
+    "author_context_nonempty": 11288,
+    "author_context_nonempty_tasks": 11288,
+    "author_context_distinct_authors": 11240,
+    "authors_without_context": 2337,
+    "author_bio_json_entries": 11239,
+    "poem_context_nonempty": 371313,
+    "poem_bio_fallback_present": 349528,
+    "poem_bio_missing": 21785
+  },
+  "reconciliation": {
+    "status": "resolved",
+    "blocking_for_b_stage": false,
+    "diff_author": "陆叡(id=71)",
+    "table": [
+      {
+        "group": "G1a",
+        "metric": "poetry.authors_zh_hans 行数",
+        "expected": 13577,
+        "measured": 13577,
+        "verdict": "ok"
+      },
+      {
+        "group": "G1b",
+        "metric": "poetry.poems_zh_hans 行数",
+        "expected": 371313,
+        "measured": 371313,
+        "verdict": "ok"
+      },
+      {
+        "group": "G1c",
+        "metric": "poetry.dynasties_zh_hans 行数",
+        "expected": 11,
+        "measured": 11,
+        "verdict": "ok"
+      },
+      {
+        "group": "G1d",
+        "metric": "poetry.poetry_types_zh_hans 行数",
+        "expected": 17,
+        "measured": 17,
+        "verdict": "ok"
+      },
+      {
+        "group": "G1e",
+        "metric": "authors_zh_hans.description 非空",
+        "expected": 0,
+        "measured": 0,
+        "verdict": "ok"
+      },
+      {
+        "group": "G2a",
+        "metric": "annotator.Tasks 总行数",
+        "expected": 384950,
+        "measured": 384950,
+        "verdict": "ok"
+      },
+      {
+        "group": "G3",
+        "metric": "Tasks Domain='author' 行数",
+        "expected": 13637,
+        "measured": 13637,
+        "verdict": "ok"
+      },
+      {
+        "group": "G4",
+        "metric": "author 任务 ContextJson 非空行数",
+        "expected": 11288,
+        "measured": 11288,
+        "verdict": "ok"
+      },
+      {
+        "group": "G5",
+        "metric": "按作者去重后 ContextJson 覆盖的作者数",
+        "expected": 11240,
+        "measured": 11240,
+        "verdict": "ok"
+      },
+      {
+        "group": "G5x",
+        "metric": "无快照上下文的作者数（13,577 − 覆盖数）",
+        "expected": 2337,
+        "measured": 2337,
+        "verdict": "ok"
+      },
+      {
+        "group": "G6a",
+        "metric": "Tasks Domain='poem' 行数",
+        "expected": 371313,
+        "measured": 371313,
+        "verdict": "ok"
+      },
+      {
+        "group": "G6b",
+        "metric": "poem 任务 ContextJson 非空行数",
+        "expected": 371313,
+        "measured": 371313,
+        "verdict": "ok"
+      },
+      {
+        "group": "G6c",
+        "metric": "诗作 author_description 非空（poem 任务自带宽）",
+        "expected": 0,
+        "measured": 0,
+        "verdict": "ok"
+      },
+      {
+        "group": "G6d",
+        "metric": "诗作按 author_id 回退到 author 任务上下文（有）",
+        "expected": 349528,
+        "measured": 349528,
+        "verdict": "ok"
+      },
+      {
+        "group": "G6e",
+        "metric": "诗作无任何小传（宁可空，不可编）",
+        "expected": 21785,
+        "measured": 21785,
+        "verdict": "ok"
+      },
+      {
+        "group": "G7a",
+        "metric": "author 任务孤儿 SourceId 行数",
+        "expected": 0,
+        "measured": 0,
+        "verdict": "ok"
+      },
+      {
+        "group": "G7c",
+        "metric": "poem 任务孤儿 SourceId 行数",
+        "expected": 0,
+        "measured": 0,
+        "verdict": "ok"
+      },
+      {
+        "group": "A1",
+        "metric": "authors.jsonl.gz 行数",
+        "expected": 13577,
+        "measured": 13577,
+        "verdict": "ok"
+      },
+      {
+        "group": "A2",
+        "metric": "poems.jsonl.gz 行数",
+        "expected": 371313,
+        "measured": 371313,
+        "verdict": "ok"
+      }
+    ],
+    "mismatches": [],
+    "external_assets": [
+      {
+        "name": "WPF PoetryAnnotator/Templates/author_bios.json",
+        "entries": 11239,
+        "role": "外部线索，不是本快照对账基准",
+        "note": "11,239 个 key 全部能匹配作者名；与快照差集唯一为陆叡(id=71)：该作者有 Tasks 上下文、无本地小传，故 11,240 − 11,239 = 1，互补数 2,337 vs 2,338 同样差 1。"
+      }
+    ],
+    "distribution": {
+      "tasks_by_domain_state": [
+        {
+          "Domain": "author",
+          "State": "Failed",
+          "n": 60
+        },
+        {
+          "Domain": "author",
+          "State": "Pending",
+          "n": 13250
+        },
+        {
+          "Domain": "author",
+          "State": "Succeeded",
+          "n": 327
+        },
+        {
+          "Domain": "poem",
+          "State": "Pending",
+          "n": 371313
+        }
+      ],
+      "author_tasks_per_sourceid": [
+        {
+          "tasks_per_sourceid": 1,
+          "sourceids": 13519
+        },
+        {
+          "tasks_per_sourceid": 2,
+          "sourceids": 56
+        },
+        {
+          "tasks_per_sourceid": 3,
+          "sourceids": 2
+        }
+      ],
+      "poem_tasks_per_sourceid_max": 1,
+      "author_rows_covered_by_tasks": 13577,
+      "author_rows_with_nonempty_context": 11240,
+      "poem_rows_covered_by_tasks": 371313
+    },
+    "notes": [
+      "G2b 与 source/MANIFEST.json 的 by_domain_state 完全一致：author/Failed=60、author/Pending=13250、author/Succeeded=327、poem/Pending=371313。",
+      "11,288 是任务行，11,240 是按作者去重的快照基准，2,337 位作者无快照上下文；三者互补成立（11,240 + 2,337 = 13,577）。",
+      "11,239 是 WPF author_bios.json 的 key 数，属另一套资产，不作为本 manifest 的对账期望值；唯一差集为陆叡(id=71)。",
+      "Tasks 中 Domain='poem' 的 ContextJson 只有 author_id/author/dynasty/author_description 四个 key，且 author_description 全部为 null（0 条非空）；诗作小传按 author_id 回退 author 任务上下文，349,528 首有、21,785 首无。",
+      "author_description_source 取值：author_task（回退命中）/ missing（无任何小传）；无小传按「宁可空，不可编」保持 null。",
+      "诗作 id 空间不连续：371,313 行，max(id)=389,171；作者 id 连续 1..13,577。",
+      "未读取 Tasks.ResponseJson；未使用其他分支抽取结果。"
+    ]
+  },
+  "extractor": "input/extract.py",
+  "extractor_sql": "input/extract.sql",
+  "recon_script": "input/recon.py",
+  "generated_at": "2026-12-08T20:35:41+08:00",
+  "shards": [
+    {
+      "file": "input/data/authors.jsonl.gz",
+      "count": 13577,
+      "bytes": 1527843,
+      "sha256": "ff4cb2f4fbed66c2c0c6f366f9408f1604d60d13b09b7eade1438897baaa0990"
+    },
+    {
+      "file": "input/data/poems.jsonl.gz",
+      "count": 371313,
+      "bytes": 83128134,
+      "sha256": "afe31b6331fc7aff0d4c0c4b8db5e6a0537a5589288aca2102a8940cad047b2a"
+    }
+  ],
+  "extraction_stats": {
+    "authors": 13577,
+    "poems": 371313,
+    "authors_with_description": 11240,
+    "authors_with_context": 11240,
+    "poems_with_author_description": 0,
+    "poems_with_fallback_description": 349528,
+    "poems_without_any_description": 21785,
+    "poems_content_parse_failures": 0,
+    "authors_missing_task": 0,
+    "poems_missing_task": 0
+  }
+}

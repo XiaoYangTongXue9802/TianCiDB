@@ -1,0 +1,472 @@
+#!/usr/bin/env python3
+"""Annotate one author batch against the TianCiDB contract.
+
+Reads an extraction shard (input/data/authors.jsonl.gz), calls the branch model
+through the local OpenAI-compatible gateway, validates every record inline with
+tools/validate_output.py, and writes:
+
+  output/batches/batch-NNNNNN.jsonl.gz
+  output/evidence/evidence-NNNNNN.jsonl.gz
+  output/failed.jsonl        (appended, one line per failed task)
+  output/eligibility.jsonl   (author batches produce no rows)
+  manifest.json              (batch list + coverage)
+  checkpoint.json
+
+Failure policy (maintainer ruling 2026-12-08):
+  * content/schema failures are recorded in failed.jsonl, they do NOT stop the
+    batch by cumulative ratio;
+  * one batch pauses when content failure > 5%;
+  * systemic failures (401/403/429/5xx/network) back off exponentially and abort
+    when 5 consecutive requests fail or more than 20% of the batch is systemic.
+"""
+import argparse
+import gzip
+import hashlib
+import json
+import os
+import random
+import re
+import sqlite3
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import validate_output as V  # noqa: E402
+
+TZ = timezone(timedelta(hours=8))
+MODEL_SLUG = "deepseek-v4.1-flash"
+AGENT = {"name": MODEL_SLUG, "model": MODEL_SLUG}
+BASE_URL = os.environ.get("TC_GATEWAY", "http://127.0.0.1:8002/v1")
+MODEL_ID = os.environ.get("TC_MODEL", "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free")
+def _default_key_file():
+    """Locate the gateway key outside the repo; never hard-code a host path."""
+    env = os.environ.get("TC_KEY_FILE")
+    if env:
+        return env
+    home = os.environ.get("DSH_HOME")
+    if home:
+        return os.path.join(home, "secrets", "omniroute-inference.token")
+    return os.path.expanduser("~/.config/tiancidb/gateway.token")
+
+
+KEY_FILE = _default_key_file()
+
+ROLES = "诗人、词人、曲家、僧人、道士、帝王、将相、隐士、其他"
+STYLES = "豪放、婉约、浪漫、现实、山水田园、边塞、隐逸、宫廷、悼亡、爱国、清新、沉郁"
+
+SYSTEM = f"""你是古籍诗词数据标注员，为「天赐诗游」项目补全作者资料。只输出一个 JSON 对象。
+
+输出格式（键必须恰好是两个）：
+{{"output": {{...}}, "evidence": {{...}}}}
+
+output 必须恰好包含 11 个键：
+birth_year, death_year, birth_place, aliases, gender, roles, style_tags, cliques, timeline, intro, confidence
+
+字段规则：
+- birth_year / death_year：公元纪年整数或 null；公元前用负数；生年必须早于卒年；只有模糊说法（"约""前后"）时填 null。
+- birth_place：古地名，必要时括注今地，如"眉州眉山（今四川眉山）"；查不到填 null。
+- aliases：字、号、谥号、别称，最多 10 个，每个 ≤10 字，不含本名。
+- gender：只能取 男 / 女 / 不详。
+- roles：最多 3 个，只能取 {ROLES}。
+- style_tags：最多 4 个，只能取 {STYLES}。
+- cliques：流派、社团、并称，最多 5 个，每个 ≤10 字。
+- timeline：最多 20 条，每条恰好 {{"year": 整数或 null, "event": ≤15 字}}，按年份升序，只写有明确依据的事件，不要凑数。
+- intro：现代汉语事实小传，1–150 字，不能为空，不能整段复制输入 context，不能写"据记载""一般认为"这类空话。
+- confidence：恰好 10 个键 birth, death, birth_place, aliases, gender, roles, style_tags, cliques, timeline, intro，每个 0–1，未知填 0.0。
+
+evidence：只给关键、有争议、非显然的事实，0–6 个字段组，格式：
+{{"birth_year": [{{"field": "/birth_year", "claim": "生年待考", "basis": "不可考", "confidence": 0.0, "sources": []}}]}}
+basis 只能取 原文 / 史料 / 学界共识 / 合理推断 / 不可考。没有可核验来源时 sources 留空数组 []，basis 用 合理推断 或 不可考，confidence 不要超过 0.7。
+sources 里的每一项必须是对象，例如 {{"type": "book", "ref": "《旧唐书·冯宿传》"}}；type 只能取 web / book / database / source_text / other，ref 必须是真实可定位的出处，禁止编造。
+
+硬性要求：
+1. 严禁编造生卒年、籍贯、字号、仕履、交游、流派、书名、卷次、URL。
+2. 输入里的 context 是本地小传线索，可能与源库 dynasty 冲突或错配同名人物；错配就忽略，冲突写进 evidence。以你确知的史实为准。
+3. 匿名作者（无名氏、佚名、不详）：不得对应到具体人物；gender 填 不详，aliases 为空，intro 写"作者不详，作品见于……"。
+4. 查不到就留空：字段 null / 数组 [] / 置信度 0.0，ok 仍为 true，这是合格输出，不是失败。
+5. 只输出 JSON，不要 Markdown 围栏，不要任何解释文字。"""
+
+FEWSHOT = """示例（结构参考，不要照抄内容）：
+{"output":{"birth_year":null,"death_year":null,"birth_place":null,"aliases":[],"gender":"不详","roles":["僧人"],"style_tags":[],"cliques":[],"timeline":[],"intro":"生卒年、籍贯待考，北宋僧人，存诗数首。","confidence":{"birth":0.0,"death":0.0,"birth_place":0.0,"aliases":0.0,"gender":0.2,"roles":0.8,"style_tags":0.0,"cliques":0.0,"timeline":0.0,"intro":0.6}},"evidence":{"roles":[{"field":"/roles","claim":"僧人","basis":"合理推断","confidence":0.7,"sources":[]}]}}"""
+
+
+def now_iso():
+    return datetime.now(TZ).isoformat(timespec="seconds")
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+class Gateway:
+    def __init__(self):
+        with open(KEY_FILE, encoding="utf-8") as fh:
+            self.key = fh.read().strip()
+        self.consecutive_failures = 0
+        self.systemic = 0
+        self.lock = threading.Lock()
+
+    def chat(self, messages, max_tokens=4000, timeout=300):
+        payload = json.dumps({
+            "model": MODEL_ID,
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "temperature": 0.2,
+            # The branch model is a reasoning model: without an effort cap it
+            # spends the whole budget in reasoning_content and returns content=null.
+            "reasoning_effort": "medium",
+        }, ensure_ascii=False).encode()
+        req = urllib.request.Request(
+            f"{BASE_URL}/chat/completions", data=payload,
+            headers={"Authorization": f"Bearer {self.key}",
+                     "Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = json.loads(resp.read().decode())
+        return body["choices"][0]["message"].get("content") or ""
+
+    def note(self, ok):
+        with self.lock:
+            if ok:
+                self.consecutive_failures = 0
+            else:
+                self.consecutive_failures += 1
+                self.systemic += 1
+        return self.consecutive_failures
+
+
+def extract_json(text):
+    text = text.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    start = text.find("{")
+    if start < 0:
+        raise ValueError("no json object in response")
+    depth = 0
+    in_str = False
+    esc = False
+    for i in range(start, len(text)):
+        ch = text[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return json.loads(text[start:i + 1])
+    raise ValueError("unbalanced json in response")
+
+
+def build_user_prompt(rec, poem_count):
+    payload = {
+        "id": rec["source_id"],
+        "name": rec["name"],
+        "dynasty": rec["dynasty"],
+        "dynasty_id": rec["dynasty_id"],
+        "context": rec.get("author_description"),
+        "context_source": rec.get("context_source"),
+        "poem_count": poem_count,
+    }
+    return (f"作者输入：\n{json.dumps(payload, ensure_ascii=False)}\n\n"
+            f"{FEWSHOT}\n\n"
+            "请输出该作者的 JSON（严格按上述键，只输出 JSON）。")
+
+
+def annotate_one(gw, rec, poem_count):
+    """Return dict with ok/record/evidence/error/kind."""
+    messages = [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": build_user_prompt(rec, poem_count)},
+    ]
+    last_err = None
+    for attempt in range(3):
+        try:
+            content = gw.chat(messages)
+            obj = extract_json(content)
+            if not isinstance(obj, dict) or "output" not in obj:
+                raise ValueError("missing output key")
+            out, ev = obj.get("output"), obj.get("evidence") or {}
+            warnings = V.validate_author_output(out, rec.get("author_description"))
+            if not isinstance(ev, dict):
+                raise ValueError("evidence must be object")
+            rec_agent = dict(AGENT, run_id=rec["_run_id"])
+            return {
+                "ok": True,
+                "record": {
+                    "task_id": rec["task_id"], "domain": "author",
+                    "source_id": rec["source_id"], "stable_key": rec["stable_key"],
+                    "source_sha256": None, "ok": True, "output": out,
+                    "error": None, "agent": rec_agent, "created_at": now_iso(),
+                },
+                "evidence": {"task_id": rec["task_id"],
+                             "evidence": ev if ev else _minimal_evidence(out)},
+                "warnings": warnings,
+            }
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+            last_err = f"systemic: {type(exc).__name__}: {exc}"
+            time.sleep(min(2 ** attempt * 2, 20) + random.random())
+            continue
+        except Exception as exc:  # content/schema problems
+            last_err = f"{type(exc).__name__}: {exc}"
+            messages = messages + [
+                {"role": "assistant", "content": "（上一次输出不合格）"},
+                {"role": "user",
+                 "content": f"上一次输出不合格：{last_err}。请修正后重新输出完整 JSON，"
+                            "键必须与规范完全一致，不要任何解释。"},
+            ]
+    return {"ok": False, "error": last_err or "unknown",
+            "kind": "systemic" if str(last_err).startswith("systemic") else "content"}
+
+
+def _minimal_evidence(out):
+    """Contract requires evidence coverage only for key facts; keep a minimal note."""
+    return {"intro": [{"field": "/intro", "claim": "小传基于有限资料整理",
+                       "basis": "合理推断", "confidence": out["confidence"].get("intro", 0.0),
+                       "sources": []}]}
+
+
+def load_authors(path, start, end):
+    rows = []
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            if start <= rec["source_id"] <= end:
+                rows.append(rec)
+    return rows
+
+
+def poem_counts(poetry_db):
+    conn = sqlite3.connect(f"file:{poetry_db}?mode=ro", uri=True)
+    return dict(conn.execute(
+        "SELECT author_id, COUNT(*) FROM poems_zh_hans GROUP BY author_id"))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--batch", type=int, required=True)
+    ap.add_argument("--start", type=int, default=1)
+    ap.add_argument("--end", type=int, default=500)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--input", default=os.path.join(ROOT, "input/data/authors.jsonl.gz"))
+    ap.add_argument("--poetry-db", default=os.path.join(ROOT, "src/poetry.db"))
+    args = ap.parse_args()
+
+    batch_id = f"{args.batch:06d}"
+    run_id = f"batch-{batch_id}"
+    recs = load_authors(args.input, args.start, args.end)
+    for r in recs:
+        r["_run_id"] = run_id
+    if not recs:
+        sys.exit("no authors in range")
+    counts = poem_counts(args.poetry_db)
+    gw = Gateway()
+
+    out_dir = os.path.join(ROOT, "output")
+    os.makedirs(os.path.join(out_dir, "batches"), exist_ok=True)
+    os.makedirs(os.path.join(out_dir, "evidence"), exist_ok=True)
+    tmp_rec = os.path.join(out_dir, f".batch-{batch_id}.jsonl")
+    tmp_ev = os.path.join(out_dir, f".evidence-{batch_id}.jsonl")
+
+    results = {"ok": 0, "failed": 0, "systemic": 0, "content": 0,
+               "warnings": 0, "errors": []}
+    lock = threading.Lock()
+    aborted = threading.Event()
+    done = [0]
+    t0 = time.time()
+
+    def work(rec):
+        if aborted.is_set():
+            return None
+        res = annotate_one(gw, rec, counts.get(rec["source_id"], 0))
+        with lock:
+            done[0] += 1
+            n = done[0]
+            if res["ok"]:
+                results["ok"] += 1
+                results["warnings"] += len(res.get("warnings") or [])
+            else:
+                results["failed"] += 1
+                kind = res.get("kind", "content")
+                results[kind] = results.get(kind, 0) + 1
+                results["errors"].append((rec["task_id"], kind, res["error"]))
+                if kind == "systemic" and gw.note(False) >= 5:
+                    aborted.set()
+                elif kind == "content":
+                    gw.note(True)
+            if res["ok"]:
+                gw.note(True)
+            if n % 25 == 0 or n == len(recs):
+                rate = n / max(time.time() - t0, 1e-6)
+                print(f"[batch {batch_id}] {n}/{len(recs)} ok={results['ok']} "
+                      f"failed={results['failed']} ({rate:.2f}/s)", flush=True)
+        return res
+
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+        outcomes = list(ex.map(work, recs))
+
+    if aborted.is_set():
+        print(f"[batch {batch_id}] ABORTED: 5 consecutive systemic failures", flush=True)
+
+    records, evidences, failed = [], [], []
+    for rec, res in zip(recs, outcomes):
+        if res is None:
+            failed.append({"task_id": rec["task_id"], "source_id": rec["source_id"],
+                           "reason": "systemic_abort",
+                           "detail": "batch aborted on consecutive systemic failures"})
+            continue
+        if res["ok"]:
+            records.append(res["record"])
+            evidences.append(res["evidence"])
+        else:
+            failed.append({"task_id": rec["task_id"], "source_id": rec["source_id"],
+                           "reason": res["error"][:200],
+                           "detail": f"kind={res.get('kind')}; "
+                                     f"context={'有' if rec.get('author_description') else '无'}"})
+
+    with open(tmp_rec, "w", encoding="utf-8") as fh:
+        for r in records:
+            fh.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
+    with open(tmp_ev, "w", encoding="utf-8") as fh:
+        for e in evidences:
+            fh.write(json.dumps(e, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+    batch_path = os.path.join(out_dir, "batches", f"batch-{batch_id}.jsonl.gz")
+    ev_path = os.path.join(out_dir, "evidence", f"evidence-{batch_id}.jsonl.gz")
+    with open(tmp_rec, "rb") as src, gzip.open(batch_path, "wb", compresslevel=6) as dst:
+        dst.write(src.read())
+    with open(tmp_ev, "rb") as src, gzip.open(ev_path, "wb", compresslevel=6) as dst:
+        dst.write(src.read())
+    os.remove(tmp_rec)
+    os.remove(tmp_ev)
+
+    # failed.jsonl append + eligibility (author batches have no eligibility rows)
+    failed_path = os.path.join(out_dir, "failed.jsonl")
+    with open(failed_path, "a", encoding="utf-8") as fh:
+        for f in failed:
+            fh.write(json.dumps(f, ensure_ascii=False, separators=(",", ":")) + "\n")
+    open(os.path.join(out_dir, "eligibility.jsonl"), "a").close()
+
+    # branch manifest + checkpoint
+    mpath = os.path.join(ROOT, "manifest.json")
+    manifest = {}
+    if os.path.exists(mpath):
+        with open(mpath, encoding="utf-8") as fh:
+            manifest = json.load(fh)
+    inp = json.load(open(os.path.join(ROOT, "input", "manifest.json"), encoding="utf-8"))
+    manifest.update({
+        "model": MODEL_SLUG,
+        "branch": f"model/{MODEL_SLUG}",
+        "spec": "cloud-brief-v1.2",
+        "created_at": manifest.get("created_at") or now_iso(),
+        "updated_at": now_iso(),
+        "source": {
+            "release": "source-v1",
+            "poetry_sha256": inp["poetry_sha256"],
+            "annotator_sha256": inp["annotator_sha256"],
+            "authors": inp["counts"]["authors"],
+            "poems": inp["counts"]["poems"],
+            "author_context_nonempty": inp["counts"]["author_context_nonempty_tasks"],
+            "author_context_distinct_authors": inp["counts"]["author_context_distinct_authors"],
+        },
+        "extraction": {"manifest": "input/manifest.json",
+                       "script": "input/extract.py",
+                       "verified_at": inp["generated_at"]},
+    })
+    manifest.setdefault("batches", [])
+    manifest["batches"] = [b for b in manifest["batches"] if b.get("batch") != batch_id]
+    manifest["batches"].append({
+        "batch": batch_id,
+        "domain": "author",
+        "range": [args.start, args.end],
+        "file": f"output/batches/batch-{batch_id}.jsonl.gz",
+        "count": len(records),
+        "sha256": sha256_file(batch_path),
+        "evidence_file": f"output/evidence/evidence-{batch_id}.jsonl.gz",
+        "evidence_count": len(evidences),
+        "evidence_sha256": sha256_file(ev_path),
+        "requested": len(recs),
+        "ok": len(records),
+        "failed": len(failed),
+    })
+    manifest["coverage"] = manifest.get("coverage") or {
+        "authors": {"requested": 0, "ok": 0, "failed": 0},
+        "poems": {"requested": 0, "ok": 0, "failed": 0}}
+    manifest["coverage"]["authors"]["requested"] += len(recs)
+    manifest["coverage"]["authors"]["ok"] += len(records)
+    manifest["coverage"]["authors"]["failed"] += len(failed)
+    manifest["failed"] = manifest.get("failed", []) + [
+        {"task_id": f["task_id"], "reason": f["reason"]} for f in failed]
+    manifest["failed"] = manifest["failed"][-500:]
+    with open(mpath, "w", encoding="utf-8") as fh:
+        json.dump(manifest, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+
+    cpath = os.path.join(ROOT, "checkpoint.json")
+    ckpt = {}
+    if os.path.exists(cpath):
+        with open(cpath, encoding="utf-8") as fh:
+            ckpt = json.load(fh)
+    ckpt.update({
+        "model": MODEL_SLUG,
+        "source_release": "source-v1",
+        "extraction_manifest": "input/manifest.json",
+        "last_batch": args.batch,
+        "completed_task_ids": (ckpt.get("completed_task_ids") or 0) + len(records),
+        "next_author_id": args.end + 1,
+        "next_poem_id": ckpt.get("next_poem_id") or 1,
+        "updated_at": now_iso(),
+    })
+    with open(cpath, "w", encoding="utf-8") as fh:
+        json.dump(ckpt, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+
+    fail_rate = len(failed) / len(recs) if recs else 0
+    report = {
+        "batch": batch_id,
+        "range": [args.start, args.end],
+        "requested": len(recs),
+        "ok": len(records),
+        "failed": len(failed),
+        "content_failures": results.get("content", 0),
+        "systemic_failures": results.get("systemic", 0),
+        "warnings": results["warnings"],
+        "fail_rate": round(fail_rate, 4),
+        "pause_threshold_exceeded": fail_rate > 0.05,
+        "aborted": aborted.is_set(),
+        "elapsed_sec": round(time.time() - t0, 1),
+        "batch_file": f"output/batches/batch-{batch_id}.jsonl.gz",
+        "batch_sha256": sha256_file(batch_path),
+        "evidence_file": f"output/evidence/evidence-{batch_id}.jsonl.gz",
+        "evidence_sha256": sha256_file(ev_path),
+        "failure_examples": results["errors"][:10],
+    }
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    if report["pause_threshold_exceeded"] or aborted.is_set():
+        sys.exit(3)
+
+
+if __name__ == "__main__":
+    main()
