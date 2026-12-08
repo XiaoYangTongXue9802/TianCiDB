@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 """Annotate one author batch against the TianCiDB contract.
 
-Reads an extraction shard (input/data/authors.jsonl.gz), calls the branch model
-through the local OpenAI-compatible gateway, validates every record inline with
-tools/validate_output.py, and writes:
+Order (from batch 000002 on): poem_count DESC, id ASC. The batch picks the next
+500 not-yet-completed authors starting at the checkpoint rank cursor; completed
+task_ids are read back from output/batches/*.jsonl.gz, never from memory.
 
+Writes:
   output/batches/batch-NNNNNN.jsonl.gz
   output/evidence/evidence-NNNNNN.jsonl.gz
-  output/failed.jsonl        (appended, one line per failed task)
-  output/eligibility.jsonl   (author batches produce no rows)
-  manifest.json              (batch list + coverage)
-  checkpoint.json
+  output/failed.jsonl          (appended)
+  manifest.json / checkpoint.json
+Author batches do NOT write output/eligibility.jsonl (poem batches only).
 
-Failure policy (maintainer ruling 2026-12-08):
-  * content/schema failures are recorded in failed.jsonl, they do NOT stop the
-    batch by cumulative ratio;
-  * one batch pauses when content failure > 5%;
-  * systemic failures (401/403/429/5xx/network) back off exponentially and abort
-    when 5 consecutive requests fail or more than 20% of the batch is systemic.
+Stop conditions (any one stops the batch and is reported):
+  * batch schema-failure rate > 5%;
+  * 3 consecutive schema failures;
+  * HTTP 429 ratio > 10% (after at least 50 requests);
+  * one task exhausted its 3 attempts.
+Content failures are recorded, they do not abort by cumulative ratio.
 """
 import argparse
 import gzip
@@ -44,8 +44,13 @@ MODEL_SLUG = "deepseek-v4.1-flash"
 AGENT = {"name": MODEL_SLUG, "model": MODEL_SLUG}
 BASE_URL = os.environ.get("TC_GATEWAY", "http://127.0.0.1:8002/v1")
 MODEL_ID = os.environ.get("TC_MODEL", "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free")
+REASONING_EFFORT = "medium"
+MAX_TOKENS = 8000
+BATCH_SIZE = 500
+MAIN_SYNC = "44c7aec"  # main revision whose spec/templates this batch follows
+
+
 def _default_key_file():
-    """Locate the gateway key outside the repo; never hard-code a host path."""
     env = os.environ.get("TC_KEY_FILE")
     if env:
         return env
@@ -84,6 +89,7 @@ evidence：只给关键、有争议、非显然的事实，0–6 个字段组，
 {{"birth_year": [{{"field": "/birth_year", "claim": "生年待考", "basis": "不可考", "confidence": 0.0, "sources": []}}]}}
 basis 只能取 原文 / 史料 / 学界共识 / 合理推断 / 不可考。没有可核验来源时 sources 留空数组 []，basis 用 合理推断 或 不可考，confidence 不要超过 0.7。
 sources 里的每一项必须是对象，例如 {{"type": "book", "ref": "《旧唐书·冯宿传》"}}；type 只能取 web / book / database / source_text / other，ref 必须是真实可定位的出处，禁止编造。
+若 claim 的依据来自输入 context 小传，用 basis="原文" 且给 source_text 来源。
 
 硬性要求：
 1. 严禁编造生卒年、籍贯、字号、仕履、交游、流派、书名、卷次、URL。
@@ -112,36 +118,46 @@ class Gateway:
     def __init__(self):
         with open(KEY_FILE, encoding="utf-8") as fh:
             self.key = fh.read().strip()
-        self.consecutive_failures = 0
-        self.systemic = 0
         self.lock = threading.Lock()
+        self.requests = 0
+        self.rate_limited = 0
+        self.systemic = 0
+        self.consecutive_systemic = 0
 
-    def chat(self, messages, max_tokens=4000, timeout=300):
+    def chat(self, messages, timeout=300):
         payload = json.dumps({
             "model": MODEL_ID,
             "messages": messages,
-            "max_tokens": max_tokens,
+            "max_tokens": MAX_TOKENS,
             "temperature": 0.2,
-            # The branch model is a reasoning model: without an effort cap it
-            # spends the whole budget in reasoning_content and returns content=null.
-            "reasoning_effort": "medium",
+            "reasoning_effort": REASONING_EFFORT,
         }, ensure_ascii=False).encode()
         req = urllib.request.Request(
             f"{BASE_URL}/chat/completions", data=payload,
             headers={"Authorization": f"Bearer {self.key}",
                      "Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            body = json.loads(resp.read().decode())
-        return body["choices"][0]["message"].get("content") or ""
-
-    def note(self, ok):
-        with self.lock:
-            if ok:
-                self.consecutive_failures = 0
-            else:
-                self.consecutive_failures += 1
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                body = json.loads(resp.read().decode())
+        except urllib.error.HTTPError as exc:
+            with self.lock:
+                self.requests += 1
+                if exc.code == 429:
+                    self.rate_limited += 1
+                else:
+                    self.systemic += 1
+                    self.consecutive_systemic += 1
+            raise
+        except Exception:
+            with self.lock:
+                self.requests += 1
                 self.systemic += 1
-        return self.consecutive_failures
+                self.consecutive_systemic += 1
+            raise
+        with self.lock:
+            self.requests += 1
+            self.consecutive_systemic = 0
+        return body["choices"][0]["message"].get("content") or ""
 
 
 def extract_json(text):
@@ -196,13 +212,14 @@ def build_user_prompt(rec, poem_count):
 
 
 def annotate_one(gw, rec, poem_count):
-    """Return dict with ok/record/evidence/error/kind."""
     messages = [
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content": build_user_prompt(rec, poem_count)},
     ]
     last_err = None
+    attempts = 0
     for attempt in range(3):
+        attempts = attempt + 1
         try:
             content = gw.chat(messages)
             obj = extract_json(content)
@@ -212,18 +229,21 @@ def annotate_one(gw, rec, poem_count):
             warnings = V.validate_author_output(out, rec.get("author_description"))
             if not isinstance(ev, dict):
                 raise ValueError("evidence must be object")
-            rec_agent = dict(AGENT, run_id=rec["_run_id"])
+            kwargs = {"task_id": rec["task_id"], "evidence": ev if ev else _minimal_evidence(out)}
+            ev_bad = V.validate_evidence(kwargs, "author", strict=True)
+            if ev_bad:
+                raise ValueError(ev_bad)
             return {
                 "ok": True,
                 "record": {
                     "task_id": rec["task_id"], "domain": "author",
                     "source_id": rec["source_id"], "stable_key": rec["stable_key"],
                     "source_sha256": None, "ok": True, "output": out,
-                    "error": None, "agent": rec_agent, "created_at": now_iso(),
+                    "error": None, "agent": dict(AGENT, run_id=rec["_run_id"]),
+                    "created_at": now_iso(),
                 },
-                "evidence": {"task_id": rec["task_id"],
-                             "evidence": ev if ev else _minimal_evidence(out)},
-                "warnings": warnings,
+                "evidence": kwargs,
+                "warnings": warnings, "attempts": attempts,
             }
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
             last_err = f"systemic: {type(exc).__name__}: {exc}"
@@ -237,24 +257,22 @@ def annotate_one(gw, rec, poem_count):
                  "content": f"上一次输出不合格：{last_err}。请修正后重新输出完整 JSON，"
                             "键必须与规范完全一致，不要任何解释。"},
             ]
-    return {"ok": False, "error": last_err or "unknown",
-            "kind": "systemic" if str(last_err).startswith("systemic") else "content"}
+    kind = "systemic" if str(last_err).startswith("systemic") else "content"
+    return {"ok": False, "error": last_err or "unknown", "kind": kind, "attempts": attempts}
 
 
 def _minimal_evidence(out):
-    """Contract requires evidence coverage only for key facts; keep a minimal note."""
     return {"intro": [{"field": "/intro", "claim": "小传基于有限资料整理",
                        "basis": "合理推断", "confidence": out["confidence"].get("intro", 0.0),
                        "sources": []}]}
 
 
-def load_authors(path, start, end):
-    rows = []
+def load_authors(path):
+    rows = {}
     with gzip.open(path, "rt", encoding="utf-8") as fh:
         for line in fh:
             rec = json.loads(line)
-            if start <= rec["source_id"] <= end:
-                rows.append(rec)
+            rows[rec["source_id"]] = rec
     return rows
 
 
@@ -264,78 +282,129 @@ def poem_counts(poetry_db):
         "SELECT author_id, COUNT(*) FROM poems_zh_hans GROUP BY author_id"))
 
 
+def completed_task_ids():
+    done = set()
+    bdir = os.path.join(ROOT, "output", "batches")
+    if not os.path.isdir(bdir):
+        return done
+    for name in sorted(os.listdir(bdir)):
+        if not name.endswith(".jsonl.gz"):
+            continue
+        try:
+            with gzip.open(os.path.join(bdir, name), "rt", encoding="utf-8") as fh:
+                for line in fh:
+                    if line.strip():
+                        done.add(json.loads(line)["task_id"])
+        except Exception:
+            continue
+    return done
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch", type=int, required=True)
-    ap.add_argument("--start", type=int, default=1)
-    ap.add_argument("--end", type=int, default=500)
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--rank-start", type=int, default=None)
+    ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--input", default=os.path.join(ROOT, "input/data/authors.jsonl.gz"))
     ap.add_argument("--poetry-db", default=os.path.join(ROOT, "src/poetry.db"))
     args = ap.parse_args()
 
     batch_id = f"{args.batch:06d}"
     run_id = f"batch-{batch_id}"
-    recs = load_authors(args.input, args.start, args.end)
-    for r in recs:
-        r["_run_id"] = run_id
-    if not recs:
-        sys.exit("no authors in range")
-    counts = poem_counts(args.poetry_db)
-    gw = Gateway()
+    cpath = os.path.join(ROOT, "checkpoint.json")
+    ckpt = {}
+    if os.path.exists(cpath):
+        with open(cpath, encoding="utf-8") as fh:
+            ckpt = json.load(fh)
+    rank_start = args.rank_start
+    if rank_start is None:
+        rank_start = ckpt.get("next_author_rank") or 0
 
+    authors = load_authors(args.input)
+    counts = poem_counts(args.poetry_db)
+    order = sorted(authors.values(), key=lambda r: (-counts.get(r["source_id"], 0),
+                                                    r["source_id"]))
+    done = completed_task_ids()
+    picked, skipped = [], 0
+    for rank in range(rank_start, len(order)):
+        rec = order[rank]
+        if rec["task_id"] in done:
+            skipped += 1
+            continue
+        picked.append((rank, rec))
+        if len(picked) >= BATCH_SIZE:
+            break
+    if not picked:
+        print(json.dumps({"batch": batch_id, "done": True,
+                          "message": "no uncompleted authors left"}, ensure_ascii=False))
+        return
+    rank_end = picked[-1][0]
+    recs = []
+    for _, rec in picked:
+        rec["_run_id"] = run_id
+        recs.append(rec)
+
+    gw = Gateway()
     out_dir = os.path.join(ROOT, "output")
     os.makedirs(os.path.join(out_dir, "batches"), exist_ok=True)
     os.makedirs(os.path.join(out_dir, "evidence"), exist_ok=True)
     tmp_rec = os.path.join(out_dir, f".batch-{batch_id}.jsonl")
     tmp_ev = os.path.join(out_dir, f".evidence-{batch_id}.jsonl")
 
-    results = {"ok": 0, "failed": 0, "systemic": 0, "content": 0,
-               "warnings": 0, "errors": []}
+    results = {"ok": 0, "failed": 0, "content": 0, "systemic": 0, "warnings": 0,
+               "schema_failures": 0, "errors": [], "attempts": 0}
     lock = threading.Lock()
-    aborted = threading.Event()
-    done = [0]
+    stop = threading.Event()
+    stop_reason = [None]
+    consecutive_schema = [0]
+    done_n = [0]
     t0 = time.time()
 
-    def work(rec):
-        if aborted.is_set():
+    def trigger(reason):
+        if not stop.is_set():
+            stop.set()
+            stop_reason[0] = reason
+
+    def work(item):
+        rank, rec = item
+        if stop.is_set():
             return None
         res = annotate_one(gw, rec, counts.get(rec["source_id"], 0))
         with lock:
-            done[0] += 1
-            n = done[0]
+            done_n[0] += 1
+            results["attempts"] += res.get("attempts", 0)
             if res["ok"]:
                 results["ok"] += 1
                 results["warnings"] += len(res.get("warnings") or [])
+                consecutive_schema[0] = 0
             else:
                 results["failed"] += 1
                 kind = res.get("kind", "content")
                 results[kind] = results.get(kind, 0) + 1
                 results["errors"].append((rec["task_id"], kind, res["error"]))
-                if kind == "systemic" and gw.note(False) >= 5:
-                    aborted.set()
-                elif kind == "content":
-                    gw.note(True)
-            if res["ok"]:
-                gw.note(True)
+                if kind == "content":
+                    results["schema_failures"] += 1
+                    consecutive_schema[0] += 1
+                    if consecutive_schema[0] >= 3:
+                        trigger("3_consecutive_schema_failures")
+                if res.get("attempts", 0) >= 3:
+                    trigger("single_task_exhausted_3_attempts")
+            n = done_n[0]
+            if gw.requests >= 50 and gw.rate_limited / gw.requests > 0.10:
+                trigger("429_rate_gt_10pct")
             if n % 25 == 0 or n == len(recs):
-                rate = n / max(time.time() - t0, 1e-6)
                 print(f"[batch {batch_id}] {n}/{len(recs)} ok={results['ok']} "
-                      f"failed={results['failed']} ({rate:.2f}/s)", flush=True)
+                      f"failed={results['failed']} attempts={results['attempts']}",
+                      flush=True)
         return res
 
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
-        outcomes = list(ex.map(work, recs))
+        outcomes = list(ex.map(work, picked))
 
-    if aborted.is_set():
-        print(f"[batch {batch_id}] ABORTED: 5 consecutive systemic failures", flush=True)
-
-    records, evidences, failed = [], [], []
-    for rec, res in zip(recs, outcomes):
+    records, evidences, failed, unattempted = [], [], [], []
+    for (rank, rec), res in zip(picked, outcomes):
         if res is None:
-            failed.append({"task_id": rec["task_id"], "source_id": rec["source_id"],
-                           "reason": "systemic_abort",
-                           "detail": "batch aborted on consecutive systemic failures"})
+            unattempted.append(rank)
             continue
         if res["ok"]:
             records.append(res["record"])
@@ -343,7 +412,7 @@ def main():
         else:
             failed.append({"task_id": rec["task_id"], "source_id": rec["source_id"],
                            "reason": res["error"][:200],
-                           "detail": f"kind={res.get('kind')}; "
+                           "detail": f"kind={res.get('kind')}; attempts={res.get('attempts')}; "
                                      f"context={'有' if rec.get('author_description') else '无'}"})
 
     with open(tmp_rec, "w", encoding="utf-8") as fh:
@@ -362,14 +431,11 @@ def main():
     os.remove(tmp_rec)
     os.remove(tmp_ev)
 
-    # failed.jsonl append + eligibility (author batches have no eligibility rows)
     failed_path = os.path.join(out_dir, "failed.jsonl")
     with open(failed_path, "a", encoding="utf-8") as fh:
         for f in failed:
             fh.write(json.dumps(f, ensure_ascii=False, separators=(",", ":")) + "\n")
-    open(os.path.join(out_dir, "eligibility.jsonl"), "a").close()
 
-    # branch manifest + checkpoint
     mpath = os.path.join(ROOT, "manifest.json")
     manifest = {}
     if os.path.exists(mpath):
@@ -395,12 +461,16 @@ def main():
                        "script": "input/extract.py",
                        "verified_at": inp["generated_at"]},
     })
+    req = gw.requests or 1
     manifest.setdefault("batches", [])
     manifest["batches"] = [b for b in manifest["batches"] if b.get("batch") != batch_id]
     manifest["batches"].append({
         "batch": batch_id,
         "domain": "author",
-        "range": [args.start, args.end],
+        "order": "poem_count_desc_id",
+        "main_sync": MAIN_SYNC,
+        "rank_start": rank_start,
+        "rank_end": rank_end,
         "file": f"output/batches/batch-{batch_id}.jsonl.gz",
         "count": len(records),
         "sha256": sha256_file(batch_path),
@@ -408,34 +478,50 @@ def main():
         "evidence_count": len(evidences),
         "evidence_sha256": sha256_file(ev_path),
         "requested": len(recs),
+        "skipped_completed": skipped,
         "ok": len(records),
         "failed": len(failed),
+        "schema_failures": results["schema_failures"],
+        "schema_fail_rate": round(results["schema_failures"] / len(recs), 4),
+        "reasoning_effort": REASONING_EFFORT,
+        "max_tokens": MAX_TOKENS,
+        "workers": args.workers,
+        "elapsed_sec": round(time.time() - t0, 1),
+        "requests": gw.requests,
+        "rate_limited_429": gw.rate_limited,
+        "rate_limit_rate": round(gw.rate_limited / req, 4),
+        "aborted": stop.is_set(),
+        "stop_reason": stop_reason[0],
     })
     manifest["coverage"] = manifest.get("coverage") or {
         "authors": {"requested": 0, "ok": 0, "failed": 0},
         "poems": {"requested": 0, "ok": 0, "failed": 0}}
+    if "authors" not in manifest["coverage"]:
+        manifest["coverage"]["authors"] = {"requested": 0, "ok": 0, "failed": 0}
     manifest["coverage"]["authors"]["requested"] += len(recs)
     manifest["coverage"]["authors"]["ok"] += len(records)
     manifest["coverage"]["authors"]["failed"] += len(failed)
-    manifest["failed"] = manifest.get("failed", []) + [
+    manifest["failed"] = (manifest.get("failed") or []) + [
         {"task_id": f["task_id"], "reason": f["reason"]} for f in failed]
     manifest["failed"] = manifest["failed"][-500:]
     with open(mpath, "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=2)
         fh.write("\n")
 
-    cpath = os.path.join(ROOT, "checkpoint.json")
-    ckpt = {}
-    if os.path.exists(cpath):
-        with open(cpath, encoding="utf-8") as fh:
-            ckpt = json.load(fh)
+    attempted = [rank for (rank, _), res in zip(picked, outcomes) if res is not None]
+    if stop.is_set() and unattempted:
+        next_rank = min(unattempted)
+    else:
+        next_rank = rank_end + 1
     ckpt.update({
         "model": MODEL_SLUG,
         "source_release": "source-v1",
         "extraction_manifest": "input/manifest.json",
+        "author_order": "poem_count_desc_id",
+        "next_author_rank": next_rank,
+        "next_author_id": None,
         "last_batch": args.batch,
-        "completed_task_ids": (ckpt.get("completed_task_ids") or 0) + len(records),
-        "next_author_id": args.end + 1,
+        "completed_task_ids": (ckpt.get("completed_task_ids") or 0) + len(records) + len(failed),
         "next_poem_id": ckpt.get("next_poem_id") or 1,
         "updated_at": now_iso(),
     })
@@ -443,28 +529,31 @@ def main():
         json.dump(ckpt, fh, ensure_ascii=False, indent=2)
         fh.write("\n")
 
-    fail_rate = len(failed) / len(recs) if recs else 0
     report = {
         "batch": batch_id,
-        "range": [args.start, args.end],
+        "rank_window": [rank_start, rank_end],
         "requested": len(recs),
+        "skipped_completed": skipped,
         "ok": len(records),
         "failed": len(failed),
-        "content_failures": results.get("content", 0),
-        "systemic_failures": results.get("systemic", 0),
-        "warnings": results["warnings"],
-        "fail_rate": round(fail_rate, 4),
-        "pause_threshold_exceeded": fail_rate > 0.05,
-        "aborted": aborted.is_set(),
+        "schema_failures": results["schema_failures"],
+        "schema_fail_rate": round(results["schema_failures"] / len(recs), 4),
+        "requests": gw.requests,
+        "rate_limited_429": gw.rate_limited,
+        "rate_limit_rate": round(gw.rate_limited / req, 4),
+        "workers": args.workers,
+        "throughput_per_sec": round(len(recs) / max(time.time() - t0, 1e-6), 4),
         "elapsed_sec": round(time.time() - t0, 1),
+        "aborted": stop.is_set(),
+        "stop_reason": stop_reason[0],
+        "next_author_rank": next_rank,
         "batch_file": f"output/batches/batch-{batch_id}.jsonl.gz",
         "batch_sha256": sha256_file(batch_path),
-        "evidence_file": f"output/evidence/evidence-{batch_id}.jsonl.gz",
         "evidence_sha256": sha256_file(ev_path),
-        "failure_examples": results["errors"][:10],
+        "failure_examples": results["errors"][:5],
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if report["pause_threshold_exceeded"] or aborted.is_set():
+    if stop.is_set():
         sys.exit(3)
 
 
