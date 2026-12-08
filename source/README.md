@@ -36,7 +36,7 @@ gunzip -k poetry.db.gz
 gunzip -k annotator.db.gz
 ```
 
-`SHA256SUMS` 只列出 Release 上的 `.db.gz`；解压后的 `.db` 哈希见 `MANIFEST.json` 的 `sqlite_sha256`。
+`SHA256SUMS` 只列出 Release 上的 `.db.gz`；解压后的 `.db` 哈希见 `MANIFEST.json` 的 `sqlite_sha256`。解压后两个库合计约 1.55GB，至少预留 3GB 磁盘。
 
 ## 基准计数
 
