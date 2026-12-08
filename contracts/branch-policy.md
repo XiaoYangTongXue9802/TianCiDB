@@ -4,20 +4,62 @@
 
 | 分支 | 谁写 | 规则 |
 |---|---|---|
-| `main` | 维护者 | 只放规范、源数据、模板、工具；开启分支保护，agent 只读 |
+| `main` | 维护者 | 只放规范、源数据校验信息、模板、工具；开启分支保护，agent 只读 |
 | `model/<model-slug>` | 对应模型 agent | 只写自己的分支；读 `main`；不写 `main`，不碰其他模型分支 |
 
 模型分支示例：`model/MiniMax-M4`、`model/Qwen3.8-Max`。
 
+## 源数据交付
+
+`main` 不放预拆分 JSONL，也不放 SQLite。源数据是 `source-v1` Release 里的两个完整快照：
+
+- `poetry.db.gz`
+- `annotator.db.gz`
+
+每个模型分支必须自己完成：
+
+1. 按 `source/README.md` 下载两个 `.gz`。
+2. 用 `source/SHA256SUMS` 校验。
+3. 解压并自行抽取作者/诗作/上下文。
+4. 生成自己分支的 `input/manifest.json`，记录源 release、两个库 SHA-256、实际计数、抽取 SQL/脚本、分片哈希。
+
+```json
+{
+  "source_release": "source-v1",
+  "poetry_sha256": "<64位小写十六进制>",
+  "annotator_sha256": "<64位小写十六进制>",
+  "counts": {
+    "authors": 13577,
+    "poems": 371313,
+    "author_context_nonempty": 11288
+  },
+  "extractor": "input/extract.sql",
+  "generated_at": "2026-12-08T00:00:00+08:00",
+  "shards": [
+    {
+      "file": "input/data/authors.jsonl.gz",
+      "count": 13577,
+      "sha256": "<64位小写十六进制>"
+    }
+  ]
+}
+```
+
+- 不得直接使用其他分支的抽取文件。
+- 自己的计数与 `source/MANIFEST.json` 不一致时，停止并报告；不要静默跳过行。
+- `annotator.db` 只把 `Tasks.ContextJson` 当作者小传线索；`ResponseJson` 是既有模型输出，不是源数据，不得当证据。
+- 这样每个分支的抽取错误是独立的；不同分支的 `input/manifest.json` 可以对账，避免“一家拆错，所有人一起错”。
+
 ## Agent 工作流
 
 1. `git fetch origin main`
-2. 从 `main` 读取 `data/manifest.json`、`spec/`、`contracts/`。
-3. 读取自己分支的 `checkpoint.json`，从上次位置继续。
-4. 按分片处理；每 500 条产物写一个批次文件。
-5. 运行自检，更新 `manifest.json` 和 `checkpoint.json`。
-6. 提交并 push 到自己的模型分支。
-7. 不合并到 `main`；由维护者验收后另行处理。
+2. 从 `main` 读取 `source/`、`spec/`、`contracts/`。
+3. 下载并校验 `source-v1`，生成/更新自己的 `input/manifest.json`。
+4. 读取自己分支的 `checkpoint.json`，从上次位置继续。
+5. 按自己的批次处理；每 500 条产物写一个批次文件。
+6. 运行自检，更新 `manifest.json` 和 `checkpoint.json`。
+7. 提交并 push 到自己的模型分支。
+8. 不合并到 `main`；由维护者验收后另行处理。
 
 ## 批次与提交
 
@@ -47,6 +89,10 @@ data(minimax-m4): batch 000001 (500)
 ## 产物布局
 
 ```text
+input/
+├─ manifest.json          提交
+├─ extract.sql            提交（或等价抽取脚本）
+└─ data/                  不提交，自己本地保存
 output/
 ├─ batches/
 │  └─ batch-000001.jsonl.gz
@@ -65,6 +111,8 @@ checkpoint.json
 ```json
 {
   "model": "<model-slug>",
+  "source_release": "source-v1",
+  "extraction_manifest": "input/manifest.json",
   "last_batch": 0,
   "completed_task_ids": 0,
   "next_author_id": 1,
@@ -89,12 +137,13 @@ checkpoint.json
   - `Metadata: Read`
 - token 只放在云会话 Secret/环境变量中，不提交、不写进 URL、不发在聊天里。
 - `main` 开分支保护，禁止直接 push。
-- 仓库不存 `poetry.db`、`annotator.db`、API Key、本机路径。
+- Git 历史不存 `poetry.db`、`annotator.db`、API Key、本机路径；源库只作为 Release 资产。
 
 ## 验收
 
 维护者验收后才可把产物视为可用数据。至少检查：
 
+- 每个分支的 `input/manifest.json` 计数与 `source/MANIFEST.json` 一致。
 - JSONL 可逐行解析。
 - schema 键、枚举、类型合法。
 - 译文非空条数等于原文非空行数。

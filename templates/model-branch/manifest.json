@@ -1,9 +1,24 @@
 {
   "model": "<model-slug>",
   "branch": "model/<model-slug>",
-  "spec": "cloud-brief-v1.1",
+  "spec": "cloud-brief-v1.2",
   "created_at": null,
   "updated_at": null,
+  "source": {
+    "release": "source-v1",
+    "poetry_sha256": "<64位小写十六进制>",
+    "annotator_sha256": "<64位小写十六进制>",
+    "counts": {
+      "authors": 13577,
+      "poems": 371313,
+      "author_context_nonempty": 11288
+    }
+  },
+  "extraction": {
+    "manifest": "input/manifest.json",
+    "script": "input/extract.sql",
+    "verified_at": null
+  },
   "batches": [],
   "coverage": {
     "authors": {

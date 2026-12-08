@@ -6,7 +6,7 @@
 >
 > 本次任务不是写代码，也不是改数据库；你的核心工作是利用联网检索能力，产出**可核验、可入库、可追溯**的诗词标注数据。
 >
-> 如果用户没有同时提供源数据文件或明确批次范围，请先向用户索取，不要凭空生成任务。
+> 如果拿不到 `source-v1` 源库快照、或没有明确批次范围，请先停下来索取，不要凭空生成任务。
 >
 > 如果你的运行环境不能联网，请先向用户说明；不要用模型记忆硬编作者生平、典故出处或来源 URL。
 
@@ -23,10 +23,10 @@
 
 ### 0.1 首轮执行约定（v1.1，优先于后文冲突处）
 
-- **首轮验证 50 条**：作者 20 位 = 5 位冲突样本（张茂先 id=1、方回、无名氏/佚名、同名异人、type_id=99 作者）+ 10 位唐宋大家 + 5 位冷门作者；诗作 30 首 = 20 首唐宋名篇 + 5 首词/曲 + 5 条 type_id=99/残句/空标题。用户提供输入 JSONL 后才开始。
+- **首轮验证 50 条**：作者 20 位 = 5 位冲突样本（张茂先 id=1、方回、无名氏/佚名、同名异人、type_id=99 作者）+ 10 位唐宋大家 + 5 位冷门作者；诗作 30 首 = 20 首唐宋名篇 + 5 首词/曲 + 5 条 type_id=99/残句/空标题。拿到 `source-v1` 并完成自己的抽取后才开始。
 - **批量**：首轮 100–200 条/批；稳定并经用户确认后，才可提高到 500–1,000 条/批。不得自行扩大范围。
 - **agent 字段**：`name` 填 `qoder-cloud`，`model` 填 `MiniMax-M4`，`run_id` 填批次 ID；`source_sha256` 无值一律填 `null`。
-- **输入**：云端读不到 `poetry.db`，由用户导出 `input_authors.jsonl` / `input_poems.jsonl`；未收到输入不要开始标注。
+- **输入**：源数据是 GitHub Release `source-v1` 里的 `poetry.db.gz` / `annotator.db.gz` 完整快照；按 `source/README.md` 自行下载、校验、抽取。不要使用他人预拆的 JSONL，也不要向用户索取逐条输入。
 - **intro / appreciation**：仍要求非空，但允许最小事实句，例如“生卒年、籍贯待考，生平不详。”“仅存残句，主旨难考。”，置信度填 0.0，不算编造；禁止空串、套话和整段复制古籍原文。
 - **evidence**：不要求逐字段全覆盖。只为关键、有争议、非显然的事实给证据；字段组可用对象指针（如 `/creation`）；译文用 `source_text`；`evidence` 顶层键用裸字段名（如 `birth_year`），不要带前导 `/`；`field` 内部仍用 JSON Pointer。
 - **来源不可访问/限流**：记录原因并降低置信度，不因单条来源失效回退整批；禁止编造 URL。
@@ -34,6 +34,14 @@
 - **子串不符**：`notes[].term`、`famous_lines[].text`、`allusions[].text`、`rare_chars[].char` 无法在原文精确匹配时，直接省略该项；数组允许为空，不因此判整条失败。
 - **非诗文本**：`difficulty` 仍填 1–5（建议 1），`confidence.difficulty=0.0`，`game_eligible=false`；不新增 `null` 或“不可判”枚举。
 - **受控词表**：`themes`、`emotions`、`imagery` 等允许空数组，不因无法归类而硬填。
+
+### 0.2 源数据交付（v1.2）
+
+- `main` 不提供预拆分 JSONL。源数据是两个原始 SQLite 的完整快照，放在 GitHub Release `source-v1`：`poetry.db.gz`、`annotator.db.gz`。
+- 每个模型分支必须自己下载、用 `source/SHA256SUMS` 校验、解压，并生成自己的 `input/manifest.json`（源 release、两个库 SHA-256、实际行数、抽取 SQL/脚本、分片哈希）。不得直接使用其他分支的抽取结果。
+- 抽取口径：`poetry.db` 提供作者/诗作/朝代/体裁；`authors_zh_hans.description` 全空，作者小传/上下文从 `annotator.db.Tasks.ContextJson`（`Domain='author'`）读取；`ResponseJson` 是既有模型输出，不是源数据，不得当证据。
+- 基准计数：作者 13,577、诗作 371,313、作者上下文非空 11,288。自己重新 `COUNT(*)`；不一致就停下来报告，不要带着错数继续。
+- 这样每个分支的抽取错误是独立的；不同分支的 `input/manifest.json` 可以互相对账，避免“一家拆错，所有人一起错”。
 
 ---
 
@@ -583,10 +591,12 @@ cloud_delivery/
     "run_id": "<本次运行 ID>"
   },
   "source": {
-    "db": "poetry.db",
+    "release": "source-v1",
+    "poetry_sha256": "<64位小写十六进制>",
+    "annotator_sha256": "<64位小写十六进制>",
     "authors": 13577,
     "poems": 371313,
-    "snapshot_id": null
+    "author_context_nonempty": 11288
   },
   "batches": [
     {
@@ -932,7 +942,7 @@ famous_lines, difficulty, rare_chars, allusions, imagery, creation
 
 ## 9. 分批执行流程
 
-1. **确认输入**：向用户索取 `poetry.db` 或导出文件、批次范围、是否已有本地小传/热度数据。
+1. **确认输入**：从 `source-v1` Release 下载并校验原始库快照，生成自己的 `input/manifest.json`；确认批次范围。不要使用他人预拆的 JSONL。
 2. **确认范围**：例如“作者 id 1–500”“诗作 id 1–1000”；不要擅自扩大或缩小。
 3. **排序**：
    - 作者：按存诗量降序，再按 id；
@@ -1127,10 +1137,12 @@ famous_lines, difficulty, rare_chars, allusions, imagery, creation
     "run_id": "<本次运行 ID>"
   },
   "source": {
-    "db": "poetry.db",
+    "release": "source-v1",
+    "poetry_sha256": "<64位小写十六进制>",
+    "annotator_sha256": "<64位小写十六进制>",
     "authors": 13577,
     "poems": 371313,
-    "snapshot_id": null
+    "author_context_nonempty": 11288
   },
   "batches": [
     {

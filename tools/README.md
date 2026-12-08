@@ -1,6 +1,20 @@
 # 工具
 
-共享校验与导出脚本放在这里。
+共享校验与源库打包脚本放在这里。
+
+## 源库快照
+
+`make_source_snapshot.mjs` 只做整库一致性备份和 gzip，不筛选、不改写任何表：
+
+```bash
+node tools/make_source_snapshot.mjs \
+  --poetry ../poetry.db \
+  --annotator ../annotator.db \
+  --out source \
+  --tag source-v1
+```
+
+产物是 `source/poetry.db.gz`、`source/annotator.db.gz`、`source/SHA256SUMS`、`source/MANIFEST.json`。只有后两个小文件进 Git，`.db` 和 `.db.gz` 都不提交。
 
 ## 计划中的校验项
 

@@ -1,0 +1,13 @@
+{
+  "source_release": "source-v1",
+  "poetry_sha256": "<64位小写十六进制>",
+  "annotator_sha256": "<64位小写十六进制>",
+  "counts": {
+    "authors": 0,
+    "poems": 0,
+    "author_context_nonempty": 0
+  },
+  "extractor": "input/extract.sql",
+  "generated_at": null,
+  "shards": []
+}

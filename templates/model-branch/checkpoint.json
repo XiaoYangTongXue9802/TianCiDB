@@ -1,5 +1,7 @@
 {
   "model": "<model-slug>",
+  "source_release": "source-v1",
+  "extraction_manifest": "input/manifest.json",
   "last_batch": 0,
   "completed_task_ids": 0,
   "next_author_id": 1,

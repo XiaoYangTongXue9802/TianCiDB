@@ -3,6 +3,8 @@
 *.db-shm
 *.sqlite
 *.sqlite3
+source/*.db.gz
+input/data/
 node_modules/
 .env
 .env.*

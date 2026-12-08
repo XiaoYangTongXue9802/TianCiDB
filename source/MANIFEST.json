@@ -1,0 +1,65 @@
+{
+  "project": "tianci-poetry",
+  "release_tag": "source-v1",
+  "generated_at": "2026-12-08T09:18:24.840Z",
+  "note": "完整 SQLite 快照，未筛选、未改写。每个模型分支必须自行解压、核对计数并生成自己的 extraction manifest。",
+  "files": [
+    {
+      "name": "poetry",
+      "sqlite": "poetry.db",
+      "sqlite_bytes": 1155538944,
+      "sqlite_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
+      "gzip": "poetry.db.gz",
+      "gzip_bytes": 644794315,
+      "gzip_sha256": "cfb973c91c79eb2af7b2135d3510f8c58f6dbba97275243fc5f06c97bbbf08c9",
+      "counts": {
+        "authors_zh_hans": 13577,
+        "authors_zh_hant": 13648,
+        "poems_zh_hans": 371313,
+        "poems_zh_hant": 377210,
+        "dynasties_zh_hans": 11,
+        "poetry_types_zh_hans": 17,
+        "author_description_nonempty": 0
+      }
+    },
+    {
+      "name": "annotator",
+      "sqlite": "annotator.db",
+      "sqlite_bytes": 466722816,
+      "sqlite_sha256": "ca0cfd41c135e649668886deaf73fe9d7225860dfe2debd102e89fc51722847e",
+      "gzip": "annotator.db.gz",
+      "gzip_bytes": 121774192,
+      "gzip_sha256": "4504ed063476850af864734ff7b47db7ec8bfb049cc4fe72fe9467b7af1ad288",
+      "counts": {
+        "tasks": 384950,
+        "author_tasks": 13637,
+        "poem_tasks": 371313,
+        "context_nonempty": 382601,
+        "by_domain_state": [
+          {
+            "domain": "author",
+            "state": "Failed",
+            "count": 60
+          },
+          {
+            "domain": "author",
+            "state": "Pending",
+            "count": 13250
+          },
+          {
+            "domain": "author",
+            "state": "Succeeded",
+            "count": 327
+          },
+          {
+            "domain": "poem",
+            "state": "Pending",
+            "count": 371313
+          }
+        ],
+        "author_context_nonempty": 11288,
+        "poem_context_nonempty": 371313
+      }
+    }
+  ]
+}
