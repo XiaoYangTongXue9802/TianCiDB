@@ -1,0 +1,53 @@
+{
+  "model": "deepseek-v4.1-flash",
+  "branch": "model/deepseek-v4.1-flash",
+  "spec": "cloud-brief-v1.2",
+  "created_at": "2026-12-09T00:20:45+08:00",
+  "updated_at": "2026-12-09T00:20:45+08:00",
+  "source": {
+    "release": "source-v1",
+    "poetry_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
+    "annotator_sha256": "ca0cfd41c135e649668886deaf73fe9d7225860dfe2debd102e89fc51722847e",
+    "authors": 13577,
+    "poems": 371313,
+    "author_context_nonempty": 11288,
+    "author_context_distinct_authors": 11240
+  },
+  "extraction": {
+    "manifest": "input/manifest.json",
+    "script": "input/extract.py",
+    "verified_at": "2026-12-08T20:35:41+08:00"
+  },
+  "batches": [
+    {
+      "batch": "000001",
+      "domain": "author",
+      "range": [
+        1,
+        500
+      ],
+      "file": "output/batches/batch-000001.jsonl.gz",
+      "count": 500,
+      "sha256": "233070895fb035347cf2eebc2e56c5876863f63a38dbb89ae8b24948945d7dbf",
+      "evidence_file": "output/evidence/evidence-000001.jsonl.gz",
+      "evidence_count": 500,
+      "evidence_sha256": "470023cb74f191b7cf5a3377d739709bc78691114df47873f1a6e6279ef8c97d",
+      "requested": 500,
+      "ok": 500,
+      "failed": 0
+    }
+  ],
+  "coverage": {
+    "authors": {
+      "requested": 500,
+      "ok": 500,
+      "failed": 0
+    },
+    "poems": {
+      "requested": 0,
+      "ok": 0,
+      "failed": 0
+    }
+  },
+  "failed": []
+}
