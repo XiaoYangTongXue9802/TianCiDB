@@ -32,7 +32,8 @@
   "counts": {
     "authors": 13577,
     "poems": 371313,
-    "author_context_nonempty": 11288
+    "author_context_nonempty": 11288,
+    "author_context_distinct_authors": 11240
   },
   "extractor": "input/extract.sql",
   "generated_at": "2026-12-08T00:00:00+08:00",
@@ -46,6 +47,7 @@
 }
 ```
 
+- `author_context_nonempty` 是任务行；按作者去重是 11,240。`11,239` 是 WPF 本地 `author_bios.json` 的条数，不是本快照基准（唯一差集为陆叡 id=71）。
 - 不得直接使用其他分支的抽取文件。
 - 自己的计数与 `source/MANIFEST.json` 不一致时，停止并报告；不要静默跳过行。
 - `annotator.db` 只把 `Tasks.ContextJson` 当作者小传线索；`ResponseJson` 是既有模型输出，不是源数据，不得当证据。

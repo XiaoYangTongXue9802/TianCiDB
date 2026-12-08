@@ -40,7 +40,8 @@
 - `main` 不提供预拆分 JSONL。源数据是两个原始 SQLite 的完整快照，放在 GitHub Release `source-v1`：`poetry.db.gz`、`annotator.db.gz`。
 - 源数据由维护者从 Release `source-v1` 一次性 staging 到只读目录；staging 只提供 `.gz` 字节。每个模型分支必须自行复制，用 `main` 的 `source/SHA256SUMS` 校验 `.gz`、用 `main` 的 `source/MANIFEST.json` 校验解压后 `.db` 的 `sqlite_sha256`，再解压、抽取，并生成自己的 `input/manifest.json`（源 release、`source_commit`、两个库 SHA-256、实际行数、抽取 SQL/脚本、分片哈希）。分支不直接访问 Release，不得使用 staging 附带的校验文件，也不得使用其他分支的抽取结果。
 - 抽取口径：`poetry.db` 提供作者/诗作/朝代/体裁；`authors_zh_hans.description` 全空，作者小传/上下文从 `annotator.db.Tasks.ContextJson`（`Domain='author'`）读取；`ResponseJson` 是既有模型输出，不是源数据，不得当证据。
-- 基准计数：作者 13,577、诗作 371,313、作者上下文非空 11,288。自己重新 `COUNT(*)`；不一致就停下来报告，不要带着错数继续。
+- 基准计数：作者 13,577、诗作 371,313、作者上下文非空任务行 11,288、按作者去重 11,240（2,337 位无上下文）。`11,239` 是 WPF 本地 `author_bios.json` 的条数，不是本快照对账基准；唯一差集是陆叡（id=71），有快照上下文、无本地小传。自己重新 `COUNT(*)`；不一致就停下来报告，不要带着错数继续。
+- 诗作上下文：`Domain='poem'` 的 `ContextJson` 只有 `author_id`/`author`/`dynasty`/`author_description`，且 `author_description` 全为 null；诗作作者小传必须按 `author_id` 回退到 author 任务上下文（实测 349,528 首有、21,785 首无）。无小传按“宁可空，不可编”处理。
 - 这样每个分支的抽取错误是独立的；不同分支的 `input/manifest.json` 可以互相对账，避免“一家拆错，所有人一起错”。
 
 ---
@@ -94,7 +95,8 @@
 | 作者总数 | 13,577 |
 | 诗作总数 | 371,313 |
 | `authors_zh_hans.description` | **13,577 条全部为空** |
-| 本地作者小传库 | 11,239 条，可作线索；2,338 位作者没有本地小传 |
+| 本地作者小传库（WPF `author_bios.json`） | 11,239 条，可作线索；2,338 位作者没有本地小传 |
+| 快照作者上下文（`Tasks.ContextJson`，按作者去重） | 11,240 位；2,337 位无上下文；11,288 是任务行 |
 | 本地别名表 | 仅 2 条，远不够用 |
 | 诗作正文 | 全部非空；平均约 4.71 行，最长 1,281 行 |
 | 空标题诗作 | 233 首 |
@@ -114,7 +116,7 @@
 
 ### 1.6 本地小传怎么用
 
-项目内置了约 11,239 条作者小传，来源是项目整理的古籍作者资料。它们很有价值，但只能当**线索**：
+WPF 本地 `author_bios.json` 内置了约 11,239 条作者小传，来源是项目整理的古籍作者资料；它与快照 `Tasks.ContextJson` 的 11,240 位作者覆盖不是同一口径（快照多出的 1 位是陆叡 id=71，有上下文但无本地小传）。它们很有价值，但只能当**线索**：
 
 - 可以从中提取生卒年、字号、籍贯、仕履、著作等候选事实；
 - 必须用外部资料交叉验证；

@@ -77,8 +77,14 @@ gunzip -k annotator.db.gz
 | `dynasties_zh_hans` | 11 |
 | `poetry_types_zh_hans` | 17 |
 | `authors_zh_hans.description` 非空 | 0 |
-| `Tasks` 作者上下文非空 | 11,288 |
+| `Tasks` 作者上下文非空（任务行） | 11,288 |
+| `Tasks` 作者上下文覆盖（按作者去重） | 11,240 |
+| 无作者上下文的作者 | 2,337 |
 | `Tasks` 诗作上下文非空 | 371,313 |
+| 诗作 `author_description` 非空 | 0 |
+| 诗作按 `author_id` 回退作者上下文 | 349,528 有 / 21,785 无 |
+
+`11,239` 是 WPF 本地 `author_bios.json` 的条数，不是本快照的对账基准；快照按作者去重是 11,240，唯一差集是陆叡（id=71）。
 
 这些数字是核对基准，不是让你直接抄进产物。抽取后自己重新 `COUNT(*)`；不一致就停下来报告，不要带着错数继续跑。
 
