@@ -118,13 +118,17 @@ checkpoint.json
   "extraction_manifest": "input/manifest.json",
   "last_batch": 0,
   "completed_task_ids": 0,
-  "next_author_id": 1,
+  "author_order": "poem_count_desc_id",
+  "next_author_rank": 0,
+  "next_author_id": null,
   "next_poem_id": 1,
   "updated_at": null
 }
 ```
 
-恢复时以 `checkpoint.json` 和 `manifest.json` 为准；不要凭记忆重跑已完成 ID。
+- 作者默认按存诗量降序、再按 id。`author_order` 记录下一批使用的顺序；`next_author_rank` 是该顺序下的 0-based 游标；`next_author_id` 仅作提示，可为 `null`。
+- 恢复时从 `next_author_rank` 开始，按 `task_id` 跳过已完成记录；不要凭记忆重跑已完成 ID。
+- 若试点批次使用非默认顺序（例如 `id_asc`），在批次 manifest 记录 `order`，后续恢复默认排序并跳过已完成 ID。
 
 ## 失败处理
 
@@ -135,10 +139,9 @@ checkpoint.json
 
 ## 权限与安全
 
-- Agent 使用仅限本仓库的 fine-grained PAT：
-  - `Contents: Read and write`
-  - `Metadata: Read`
-- token 只放在云会话 Secret/环境变量中，不提交、不写进 URL、不发在聊天里。
+- Agent 使用每个模型独立的 GitHub Deploy Key（SSH，读写）。
+- Deploy Key 绑定本仓库；GitHub 不按分支限制 deploy key，分支隔离靠约定和审计——agent 只允许 push 自己的 `model/<slug>` 分支。
+- 私钥只放在云会话 Secret/环境变量中，不提交、不写进 URL、不发在聊天里。
 - `main` 开分支保护，禁止直接 push。
 - Git 历史不存 `poetry.db`、`annotator.db`、API Key、本机路径；源库只作为 Release 资产。
 
