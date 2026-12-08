@@ -11,19 +11,34 @@
 
 私有仓库需要 fine-grained PAT（`Contents: Read`）。token 只放环境变量，不要写进命令历史或提交。
 
+私有库的 `releases/download/...` 直链即使带 token 也可能 404；用 GitHub API 的 asset URL。当前 `source-v1` 资产：
+
+- `poetry.db.gz`：asset id `849700854`
+- `annotator.db.gz`：asset id `849712707`
+
 ```bash
 export GITHUB_TOKEN='<token>'
 curl -L \
   -H "Authorization: Bearer $GITHUB_TOKEN" \
   -H "Accept: application/octet-stream" \
   -o poetry.db.gz \
-  "https://github.com/XiaoYangTongXue9802/TianCiDB/releases/download/source-v1/poetry.db.gz"
+  "https://api.github.com/repos/XiaoYangTongXue9802/TianCiDB/releases/assets/849700854"
 
 curl -L \
   -H "Authorization: Bearer $GITHUB_TOKEN" \
   -H "Accept: application/octet-stream" \
   -o annotator.db.gz \
-  "https://github.com/XiaoYangTongXue9802/TianCiDB/releases/download/source-v1/annotator.db.gz"
+  "https://api.github.com/repos/XiaoYangTongXue9802/TianCiDB/releases/assets/849712707"
+```
+
+如果资产被重传、asset id 变了，按名字重新解析：
+
+```bash
+curl -sS \
+  -H "Authorization: Bearer $GITHUB_TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/repos/XiaoYangTongXue9802/TianCiDB/releases/tags/source-v1" \
+| python3 -c "import json,sys; [print(a['name'], a['url']) for a in json.load(sys.stdin)['assets']]"
 ```
 
 Windows schannel 如果报吊销检查失败，给 curl 加 `--ssl-no-revoke`。
