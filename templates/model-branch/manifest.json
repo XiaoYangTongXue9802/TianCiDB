@@ -1,0 +1,20 @@
+{
+  "model": "<model-slug>",
+  "branch": "model/<model-slug>",
+  "spec": "cloud-brief-v1.1",
+  "created_at": null,
+  "updated_at": null,
+  "batches": [],
+  "coverage": {
+    "authors": {
+      "requested": 0,
+      "ok": 0,
+      "failed": 0
+    },
+    "poems": {
+      "requested": 0,
+      "ok": 0,
+      "failed": 0
+    }
+  }
+}

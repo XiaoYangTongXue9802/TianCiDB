@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "birth_year", "death_year", "birth_place", "aliases", "gender",
+    "roles", "style_tags", "cliques", "timeline", "intro", "confidence"
+  ],
+  "properties": {
+    "birth_year": { "type": ["integer", "null"] },
+    "death_year": { "type": ["integer", "null"] },
+    "birth_place": { "type": ["string", "null"] },
+    "aliases": { "type": "array", "items": { "type": "string" } },
+    "gender": { "enum": ["男", "女", "不详"] },
+    "roles": { "type": "array", "items": { "type": "string" } },
+    "style_tags": { "type": "array", "items": { "type": "string" } },
+    "cliques": { "type": "array", "items": { "type": "string" } },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["year", "event"],
+        "properties": {
+          "year": { "type": ["integer", "null"] },
+          "event": { "type": "string" }
+        }
+      }
+    },
+    "intro": { "type": "string", "maxLength": 150 },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    }
+  }
+}

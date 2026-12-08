@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.jsonl.gz binary
+*.gz binary
+*.db binary

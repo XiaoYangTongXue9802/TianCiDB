@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "content_kind", "themes", "seasons", "festivals", "emotions", "imagery",
+    "translation", "notes", "appreciation", "famous_lines", "difficulty",
+    "rare_chars", "allusions", "creation", "word_tune", "confidence"
+  ],
+  "properties": {
+    "content_kind": { "enum": ["诗", "词", "曲", "赋", "文", "经典", "蒙学", "其他"] },
+    "themes": { "type": "array", "items": { "type": "string" } },
+    "seasons": { "type": "array", "items": { "type": "string" } },
+    "festivals": { "type": "array", "items": { "type": "string" } },
+    "emotions": { "type": "array", "items": { "type": "string" } },
+    "imagery": { "type": "array", "items": { "type": "string" } },
+    "translation": { "type": "array", "items": { "type": "string" } },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["term", "type", "gloss"],
+        "properties": {
+          "term": { "type": "string", "maxLength": 12 },
+          "type": { "enum": ["词", "人名", "地名", "制度", "名物"] },
+          "gloss": { "type": "string", "maxLength": 40 }
+        }
+      }
+    },
+    "appreciation": { "type": "string", "maxLength": 200 },
+    "famous_lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "meaning"],
+        "properties": {
+          "text": { "type": "string" },
+          "meaning": { "type": "string" }
+        }
+      }
+    },
+    "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "rare_chars": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["char", "pinyin", "gloss"],
+        "properties": {
+          "char": { "type": "string" },
+          "pinyin": { "type": "string" },
+          "gloss": { "type": "string" }
+        }
+      }
+    },
+    "allusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "source", "note"],
+        "properties": {
+          "text": { "type": "string" },
+          "source": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "creation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["year", "year_label", "place", "place_present", "occasion", "basis", "confidence"],
+      "properties": {
+        "year": { "type": ["integer", "null"] },
+        "year_label": { "type": ["string", "null"] },
+        "place": { "type": ["string", "null"] },
+        "place_present": { "type": ["string", "null"] },
+        "occasion": { "type": ["string", "null"] },
+        "basis": { "enum": ["编年考证", "学界共识", "合理推断", "不可考", "无"] },
+        "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+      }
+    },
+    "word_tune": { "type": ["string", "null"] },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+# 分支与提交规则
+
+## 角色
+
+| 分支 | 谁写 | 规则 |
+|---|---|---|
+| `main` | 维护者 | 只放规范、源数据、模板、工具；开启分支保护，agent 只读 |
+| `model/<model-slug>` | 对应模型 agent | 只写自己的分支；读 `main`；不写 `main`，不碰其他模型分支 |
+
+模型分支示例：`model/MiniMax-M4`、`model/Qwen3.8-Max`。
+
+## Agent 工作流
+
+1. `git fetch origin main`
+2. 从 `main` 读取 `data/manifest.json`、`spec/`、`contracts/`。
+3. 读取自己分支的 `checkpoint.json`，从上次位置继续。
+4. 按分片处理；每 500 条产物写一个批次文件。
+5. 运行自检，更新 `manifest.json` 和 `checkpoint.json`。
+6. 提交并 push 到自己的模型分支。
+7. 不合并到 `main`；由维护者验收后另行处理。
+
+## 批次与提交
+
+- 每 500 条 output 记录提交一次。
+- 批次文件使用 gzip：
+  - `output/batches/batch-000001.jsonl.gz`
+  - `output/evidence/evidence-000001.jsonl.gz`
+- 每批同时更新：
+  - `output/eligibility.jsonl`
+  - `output/failed.jsonl`
+  - `manifest.json`
+  - `checkpoint.json`
+- commit message 固定：
+
+```text
+data(<model-slug>): batch <NNNNNN> (<count>)
+```
+
+示例：
+
+```text
+data(minimax-m4): batch 000001 (500)
+```
+
+- 单次提交不要混入其他模型的产物，不要混入源数据修改。
+
+## 产物布局
+
+```text
+output/
+├─ batches/
+│  └─ batch-000001.jsonl.gz
+├─ evidence/
+│  └─ evidence-000001.jsonl.gz
+├─ eligibility.jsonl
+└─ failed.jsonl
+manifest.json
+checkpoint.json
+```
+
+`output/batches/*.jsonl.gz` 每行一个完整 output envelope，字段遵循 `spec/CLOUD_AGENT_BRIEF.md`。
+
+## checkpoint.json
+
+```json
+{
+  "model": "<model-slug>",
+  "last_batch": 0,
+  "completed_task_ids": 0,
+  "next_author_id": 1,
+  "next_poem_id": 1,
+  "updated_at": null
+}
+```
+
+恢复时以 `checkpoint.json` 和 `manifest.json` 为准；不要凭记忆重跑已完成 ID。
+
+## 失败处理
+
+- 无法完成的记录写入 `output/failed.jsonl`，包含 `task_id`、`error`、`created_at`。
+- 不允许用空 `output` 冒充成功。
+- 不允许静默丢弃记录。
+- 单条来源失效/限流不导致整批回退；按规范降置信度并记录原因。
+
+## 权限与安全
+
+- Agent 使用仅限本仓库的 fine-grained PAT：
+  - `Contents: Read and write`
+  - `Metadata: Read`
+- token 只放在云会话 Secret/环境变量中，不提交、不写进 URL、不发在聊天里。
+- `main` 开分支保护，禁止直接 push。
+- 仓库不存 `poetry.db`、`annotator.db`、API Key、本机路径。
+
+## 验收
+
+维护者验收后才可把产物视为可用数据。至少检查：
+
+- JSONL 可逐行解析。
+- schema 键、枚举、类型合法。
+- 译文非空条数等于原文非空行数。
+- 名句/注释/典故/生僻字通过原文子串检查。
+- `manifest.json` 的数量、分片、SHA-256 与实际文件一致。
+- `failed.jsonl` 有原因，没有静默丢失。
