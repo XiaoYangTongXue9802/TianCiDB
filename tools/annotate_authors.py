@@ -46,7 +46,7 @@ BASE_URL = os.environ.get("TC_GATEWAY", "http://127.0.0.1:8002/v1")
 MODEL_ID = os.environ.get("TC_MODEL", "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free")
 REASONING_EFFORT = "medium"
 MAX_TOKENS = 8000
-BATCH_SIZE = 500
+BATCH_SIZE = int(os.environ.get("TC_BATCH_SIZE", "500"))
 MAIN_SYNC = "44c7aec"  # main revision whose spec/templates this batch follows
 
 
@@ -311,6 +311,9 @@ def main():
 
     batch_id = f"{args.batch:06d}"
     run_id = f"batch-{batch_id}"
+    out_dir = os.path.join(ROOT, "output")
+    os.makedirs(os.path.join(out_dir, "batches"), exist_ok=True)
+    partial_path = os.path.join(out_dir, f".partial-{batch_id}.jsonl")
     cpath = os.path.join(ROOT, "checkpoint.json")
     ckpt = {}
     if os.path.exists(cpath):
@@ -325,14 +328,23 @@ def main():
     order = sorted(authors.values(), key=lambda r: (-counts.get(r["source_id"], 0),
                                                     r["source_id"]))
     done = completed_task_ids()
+    partial = {}
+    if os.path.exists(partial_path):
+        with open(partial_path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                o = json.loads(line)
+                partial[o["record"]["task_id"]] = o
     picked, skipped = [], 0
     for rank in range(rank_start, len(order)):
         rec = order[rank]
-        if rec["task_id"] in done:
+        if rec["task_id"] in done or rec["task_id"] in partial:
             skipped += 1
             continue
         picked.append((rank, rec))
-        if len(picked) >= BATCH_SIZE:
+        if len(picked) + len(partial) >= BATCH_SIZE:
             break
     if not picked:
         print(json.dumps({"batch": batch_id, "done": True,
@@ -348,6 +360,7 @@ def main():
     out_dir = os.path.join(ROOT, "output")
     os.makedirs(os.path.join(out_dir, "batches"), exist_ok=True)
     os.makedirs(os.path.join(out_dir, "evidence"), exist_ok=True)
+    partial_path = os.path.join(out_dir, f".partial-{batch_id}.jsonl")
     tmp_rec = os.path.join(out_dir, f".batch-{batch_id}.jsonl")
     tmp_ev = os.path.join(out_dir, f".evidence-{batch_id}.jsonl")
 
@@ -374,6 +387,12 @@ def main():
             done_n[0] += 1
             results["attempts"] += res.get("attempts", 0)
             if res["ok"]:
+                res["_rank"] = rank
+                with open(partial_path, "a", encoding="utf-8") as ph:
+                    ph.write(json.dumps({"rank": rank, "record": res["record"],
+                                         "evidence": res["evidence"]},
+                                        ensure_ascii=False, separators=(",", ":")) + "\n")
+                    ph.flush(); os.fsync(ph.fileno())
                 results["ok"] += 1
                 results["warnings"] += len(res.get("warnings") or [])
                 consecutive_schema[0] = 0
@@ -415,6 +434,22 @@ def main():
                            "detail": f"kind={res.get('kind')}; attempts={res.get('attempts')}; "
                                      f"context={'有' if rec.get('author_description') else '无'}"})
 
+    # 合并历史 partial（被杀后续跑），按 rank 排序后作为本批完整结果
+    if os.path.exists(partial_path):
+        merged = {}
+        with open(partial_path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                o = json.loads(line)
+                merged[o["record"]["task_id"]] = o
+        if merged:
+            ordered = sorted(merged.values(), key=lambda o: o["rank"])
+            records = [o["record"] for o in ordered]
+            evidences = [o["evidence"] for o in ordered]
+            rank_end = max(rank_end, ordered[-1]["rank"])
+
     with open(tmp_rec, "w", encoding="utf-8") as fh:
         for r in records:
             fh.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
@@ -430,6 +465,8 @@ def main():
         dst.write(src.read())
     os.remove(tmp_rec)
     os.remove(tmp_ev)
+    if os.path.exists(partial_path):
+        os.remove(partial_path)
 
     failed_path = os.path.join(out_dir, "failed.jsonl")
     with open(failed_path, "a", encoding="utf-8") as fh:
@@ -477,7 +514,9 @@ def main():
         "evidence_file": f"output/evidence/evidence-{batch_id}.jsonl.gz",
         "evidence_count": len(evidences),
         "evidence_sha256": sha256_file(ev_path),
-        "requested": len(recs),
+        "requested": len(recs) + len(partial),
+        "partial_resumed": len(partial),
+        "unattempted": len(unattempted),
         "skipped_completed": skipped,
         "ok": len(records),
         "failed": len(failed),
@@ -498,7 +537,7 @@ def main():
         "poems": {"requested": 0, "ok": 0, "failed": 0}}
     if "authors" not in manifest["coverage"]:
         manifest["coverage"]["authors"] = {"requested": 0, "ok": 0, "failed": 0}
-    manifest["coverage"]["authors"]["requested"] += len(recs)
+    manifest["coverage"]["authors"]["requested"] += len(recs) + len(partial)
     manifest["coverage"]["authors"]["ok"] += len(records)
     manifest["coverage"]["authors"]["failed"] += len(failed)
     manifest["failed"] = (manifest.get("failed") or []) + [
@@ -532,12 +571,14 @@ def main():
     report = {
         "batch": batch_id,
         "rank_window": [rank_start, rank_end],
-        "requested": len(recs),
+        "requested": len(recs) + len(partial),
+        "partial_resumed": len(partial),
+        "unattempted": len(unattempted),
         "skipped_completed": skipped,
         "ok": len(records),
         "failed": len(failed),
         "schema_failures": results["schema_failures"],
-        "schema_fail_rate": round(results["schema_failures"] / len(recs), 4),
+        "schema_fail_rate": round(results["schema_failures"] / max(len(recs), 1), 4),
         "requests": gw.requests,
         "rate_limited_429": gw.rate_limited,
         "rate_limit_rate": round(gw.rate_limited / req, 4),
