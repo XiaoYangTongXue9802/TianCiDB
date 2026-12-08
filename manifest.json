@@ -31,10 +31,17 @@
       "sha256": "233070895fb035347cf2eebc2e56c5876863f63a38dbb89ae8b24948945d7dbf",
       "evidence_file": "output/evidence/evidence-000001.jsonl.gz",
       "evidence_count": 500,
-      "evidence_sha256": "470023cb74f191b7cf5a3377d739709bc78691114df47873f1a6e6279ef8c97d",
+      "evidence_sha256": "ad01e84779ab5ee1e18f05fd845dc81f5bb54e39565043bd0a771ec90a6a6784",
       "requested": 500,
       "ok": 500,
-      "failed": 0
+      "failed": 0,
+      "order": "id_asc",
+      "rank_start": null,
+      "rank_end": null,
+      "reasoning_effort": "medium",
+      "max_tokens": 4000,
+      "workers": 4,
+      "elapsed_sec": 6468
     }
   ],
   "coverage": {
@@ -49,5 +56,459 @@
       "failed": 0
     }
   },
-  "failed": []
+  "failed": [],
+  "corrections": [
+    {
+      "batch": "000001",
+      "items_changed": 23,
+      "breakdown": {
+        "史料_or_学界共识_without_sources": 19,
+        "原文_without_sources": 4
+      },
+      "rule": "claim 点名可定位材料→补 sources；仅推断→basis 降为合理推断且 sources 留空；不提高置信度",
+      "applied_at": "2026-12-09T01:25:00+08:00",
+      "evidence_sha256_before": "470023cb74f191b7cf5a3377d739709bc78691114df47873f1a6e6279ef8c97d",
+      "evidence_sha256_after": "ad01e84779ab5ee1e18f05fd845dc81f5bb54e39565043bd0a771ec90a6a6784",
+      "items": [
+        {
+          "task_id": "author:63",
+          "field": "birth_year",
+          "item_index": 0,
+          "from": {
+            "basis": "学界共识",
+            "confidence": 0.6,
+            "sources": []
+          },
+          "to": {
+            "basis": "合理推断",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "claim": "生年约1283年"
+        },
+        {
+          "task_id": "author:63",
+          "field": "death_year",
+          "item_index": 0,
+          "from": {
+            "basis": "学界共识",
+            "confidence": 0.6,
+            "sources": []
+          },
+          "to": {
+            "basis": "合理推断",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "claim": "卒年约1350年"
+        },
+        {
+          "task_id": "author:70",
+          "field": "intro",
+          "item_index": 0,
+          "from": {
+            "basis": "史料",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "to": {
+            "basis": "史料",
+            "confidence": 0.5,
+            "sources": [
+              {
+                "type": "book",
+                "ref": "《全唐诗》"
+              }
+            ]
+          },
+          "claim": "《全唐诗》未收周源诗，而本地记录存诗一首，作品归属存疑"
+        },
+        {
+          "task_id": "author:154",
+          "field": "birth_year",
+          "item_index": 0,
+          "from": {
+            "basis": "学界共识",
+            "confidence": 0.7,
+            "sources": []
+          },
+          "to": {
+            "basis": "合理推断",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "claim": "生于开元二十五年（737）"
+        },
+        {
+          "task_id": "author:154",
+          "field": "aliases",
+          "item_index": 0,
+          "from": {
+            "basis": "史料",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "to": {
+            "basis": "合理推断",
+            "confidence": 0.4,
+            "sources": []
+          },
+          "claim": "字义博，见于旧题韦集序跋，学界有异说"
+        },
+        {
+          "task_id": "author:154",
+          "field": "aliases",
+          "item_index": 1,
+          "from": {
+            "basis": "史料",
+            "confidence": 0.8,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.8,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:154 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "因官终苏州刺史、曾任江州刺史、左司郎中，称韦苏州、韦江州、韦左司"
+        },
+        {
+          "task_id": "author:154",
+          "field": "cliques",
+          "item_index": 0,
+          "from": {
+            "basis": "学界共识",
+            "confidence": 0.75,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.75,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:154 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "诗风近陶渊明，世称陶韦；又与柳宗元并称韦柳"
+        },
+        {
+          "task_id": "author:176",
+          "field": "birth_place",
+          "item_index": 0,
+          "from": {
+            "basis": "史料",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.5,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:176 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "晋阳人"
+        },
+        {
+          "task_id": "author:176",
+          "field": "timeline",
+          "item_index": 0,
+          "from": {
+            "basis": "史料",
+            "confidence": 0.4,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.4,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:176 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "咸通中在世，具体年份无考"
+        },
+        {
+          "task_id": "author:185",
+          "field": "cliques",
+          "item_index": 0,
+          "from": {
+            "basis": "学界共识",
+            "confidence": 0.85,
+            "sources": []
+          },
+          "to": {
+            "basis": "合理推断",
+            "confidence": 0.7,
+            "sources": []
+          },
+          "claim": "列名“苏门六君子”"
+        },
+        {
+          "task_id": "author:199",
+          "field": "aliases",
+          "item_index": 0,
+          "from": {
+            "basis": "原文",
+            "confidence": 0.8,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.8,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:199 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "自号金门羽客"
+        },
+        {
+          "task_id": "author:200",
+          "field": "birth_year",
+          "item_index": 0,
+          "from": {
+            "basis": "学界共识",
+            "confidence": 0.6,
+            "sources": []
+          },
+          "to": {
+            "basis": "合理推断",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "claim": "生卒年约164—244，为汉末三国吴时人；输入标注朝代“唐”与史实不符，疑为同名错配"
+        },
+        {
+          "task_id": "author:234",
+          "field": "intro",
+          "item_index": 0,
+          "from": {
+            "basis": "原文",
+            "confidence": 0.6,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.6,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:234 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "小传称其为后晋时人，与输入所标朝代“唐”不一致"
+        },
+        {
+          "task_id": "author:240",
+          "field": "birth_place",
+          "item_index": 0,
+          "from": {
+            "basis": "原文",
+            "confidence": 0.6,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.6,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:240 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "下邳人，居越州上虞县宝泉乡"
+        },
+        {
+          "task_id": "author:258",
+          "field": "timeline",
+          "item_index": 0,
+          "from": {
+            "basis": "史料",
+            "confidence": 0.6,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.6,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:258 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "天宝十一年登进士第，德宗时官商州刺史"
+        },
+        {
+          "task_id": "author:284",
+          "field": "intro",
+          "item_index": 0,
+          "from": {
+            "basis": "史料",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "to": {
+            "basis": "史料",
+            "confidence": 0.5,
+            "sources": [
+              {
+                "type": "book",
+                "ref": "《全唐诗》"
+              }
+            ]
+          },
+          "claim": "《全唐诗》未收其诗，作品见于后世补辑"
+        },
+        {
+          "task_id": "author:294",
+          "field": "cliques",
+          "item_index": 0,
+          "from": {
+            "basis": "学界共识",
+            "confidence": 0.6,
+            "sources": []
+          },
+          "to": {
+            "basis": "合理推断",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "claim": "与兄弟五人并称“五窦”"
+        },
+        {
+          "task_id": "author:296",
+          "field": "intro",
+          "item_index": 0,
+          "from": {
+            "basis": "史料",
+            "confidence": 0.7,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.7,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:296 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "马永卿为北宋大观三年进士，非唐人，输入 dynasty 标为“唐”系错配"
+        },
+        {
+          "task_id": "author:417",
+          "field": "birth_place",
+          "item_index": 0,
+          "from": {
+            "basis": "原文",
+            "confidence": 0.75,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.75,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:417 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "闽之长溪人，长溪县治在今福建霞浦"
+        },
+        {
+          "task_id": "author:424",
+          "field": "cliques",
+          "item_index": 0,
+          "from": {
+            "basis": "学界共识",
+            "confidence": 0.7,
+            "sources": []
+          },
+          "to": {
+            "basis": "合理推断",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "claim": "与杨适、杜醇、王致、王说并称“庆历五先生”，为明州地方教育代表人物"
+        },
+        {
+          "task_id": "author:473",
+          "field": "cliques",
+          "item_index": 0,
+          "from": {
+            "basis": "学界共识",
+            "confidence": 0.55,
+            "sources": []
+          },
+          "to": {
+            "basis": "合理推断",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "claim": "后世视为神霄派雷法代表人物"
+        },
+        {
+          "task_id": "author:480",
+          "field": "roles",
+          "item_index": 0,
+          "from": {
+            "basis": "史料",
+            "confidence": 0.5,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.5,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:480 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "曾任魏州司功参军，有残诗存世"
+        },
+        {
+          "task_id": "author:480",
+          "field": "timeline",
+          "item_index": 0,
+          "from": {
+            "basis": "史料",
+            "confidence": 0.4,
+            "sources": []
+          },
+          "to": {
+            "basis": "原文",
+            "confidence": 0.4,
+            "sources": [
+              {
+                "type": "source_text",
+                "ref": "author:480 ContextJson.author_description"
+              }
+            ]
+          },
+          "claim": "开元年间任魏州司功参军，具体年份不可考"
+        }
+      ]
+    }
+  ]
 }

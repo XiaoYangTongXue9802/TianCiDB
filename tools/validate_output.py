@@ -297,7 +297,7 @@ def validate_envelope(rec, domain, ctx_by_task=None, src_by_task=None):
         return [], str(exc)
 
 
-def validate_evidence(ev, domain):
+def validate_evidence(ev, domain, strict=False):
     if not isinstance(ev, dict) or "task_id" not in ev or "evidence" not in ev:
         return "evidence_envelope_bad"
     if not isinstance(ev["evidence"], dict) or not ev["evidence"]:
@@ -318,6 +318,8 @@ def validate_evidence(ev, domain):
             sources = it.get("sources", [])
             if not isinstance(sources, list):
                 return f"evidence_sources_not_list:{field}"
+            if strict and it["basis"] in ("史料", "学界共识", "原文") and not sources:
+                return f"evidence_claims_source_but_empty:{field}"
             for src in sources:
                 if not isinstance(src, dict) or "type" not in src or "ref" not in src:
                     return f"evidence_source_not_object:{field}"
@@ -347,6 +349,8 @@ def main():
     ap.add_argument("--evidence", default=None)
     ap.add_argument("--input", default=None, help="extraction shard for ctx/src checks")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--strict", action="store_true",
+                    help="flag basis=史料/学界共识/原文 with empty sources")
     args = ap.parse_args()
 
     ctx_by_task, src_by_task = {}, {}
@@ -395,7 +399,7 @@ def main():
                 errors.append({"line": lineno, "task_id": None,
                                "detail": f"evidence_json_decode:{rec}"})
                 continue
-            bad = validate_evidence(rec, args.domain)
+            bad = validate_evidence(rec, args.domain, strict=args.strict)
             if bad:
                 ev_bad += 1
                 errors.append({"line": lineno, "task_id": rec.get("task_id"), "detail": bad})
