@@ -216,16 +216,21 @@ def annotate_one(gw, rec, poem_count):
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content": build_user_prompt(rec, poem_count)},
     ]
+    calls = 0
+    normal_retries = 0
+    compress_retries = 0
+    prev_out = None
     last_err = None
-    attempts = 0
-    for attempt in range(3):
-        attempts = attempt + 1
+    while calls < 5:
+        calls += 1
         try:
             content = gw.chat(messages)
             obj = extract_json(content)
             if not isinstance(obj, dict) or "output" not in obj:
                 raise ValueError("missing output key")
             out, ev = obj.get("output"), obj.get("evidence") or {}
+            if isinstance(out, dict):
+                prev_out = out  # baseline for the length-compression guard
             warnings = V.validate_author_output(out, rec.get("author_description"))
             if not isinstance(ev, dict):
                 raise ValueError("evidence must be object")
@@ -233,6 +238,10 @@ def annotate_one(gw, rec, poem_count):
             ev_bad = V.validate_evidence(kwargs, "author", strict=True)
             if ev_bad:
                 raise ValueError(ev_bad)
+            lost = _lost_facts(prev_out, out)
+            if lost:
+                return {"ok": False, "kind": "content", "attempts": calls,
+                        "error": f"compression_lost_facts:{lost}"}
             return {
                 "ok": True,
                 "record": {
@@ -243,22 +252,53 @@ def annotate_one(gw, rec, poem_count):
                     "created_at": now_iso(),
                 },
                 "evidence": kwargs,
-                "warnings": warnings, "attempts": attempts,
+                "warnings": warnings, "attempts": calls,
             }
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
             last_err = f"systemic: {type(exc).__name__}: {exc}"
-            time.sleep(min(2 ** attempt * 2, 20) + random.random())
+            time.sleep(min(2 ** (calls - 1) * 2, 20) + random.random())
             continue
-        except Exception as exc:  # content/schema problems
+        except Exception as exc:
             last_err = f"{type(exc).__name__}: {exc}"
-            messages = messages + [
-                {"role": "assistant", "content": "（上一次输出不合格）"},
-                {"role": "user",
-                 "content": f"上一次输出不合格：{last_err}。请修正后重新输出完整 JSON，"
-                            "键必须与规范完全一致，不要任何解释。"},
-            ]
+            msg = str(exc)
+            if "intro 超过 150 字" in msg and prev_out is not None and compress_retries < 2:
+                compress_retries += 1
+                n = msg.split("（")[1].split("）")[0] if "（" in msg else "超出"
+                messages = messages + [
+                    {"role": "assistant", "content": "（上一版 intro 过长）"},
+                    {"role": "user",
+                     "content": f"你上一版 intro 为 {n}，超过 150 字硬上限。"
+                                "请压缩到 150 字以内，但必须保留生卒年、籍贯、身份、"
+                                "仕履等已有事实，不得为了过长度限制删掉事实。只输出完整 JSON。"},
+                ]
+                continue
+            if normal_retries < 2:
+                normal_retries += 1
+                messages = messages + [
+                    {"role": "assistant", "content": "（上一次输出不合格）"},
+                    {"role": "user",
+                     "content": f"上一次输出不合格：{last_err}。请修正后重新输出完整 JSON，"
+                                "键必须与规范完全一致，不要任何解释。"},
+                ]
+                continue
+            break
     kind = "systemic" if str(last_err).startswith("systemic") else "content"
-    return {"ok": False, "error": last_err or "unknown", "kind": kind, "attempts": attempts}
+    return {"ok": False, "error": last_err or "unknown", "kind": kind, "attempts": calls}
+
+
+def _lost_facts(prev, cur):
+    """Facts that existed in the pre-compression draft but vanished afterwards."""
+    if not isinstance(prev, dict) or not isinstance(cur, dict):
+        return None
+    lost = []
+    for k in ("birth_year", "death_year"):
+        if prev.get(k) is not None and cur.get(k) is None:
+            lost.append(k)
+    if prev.get("birth_place") and not cur.get("birth_place"):
+        lost.append("birth_place")
+    if prev.get("aliases") and not cur.get("aliases"):
+        lost.append("aliases")
+    return ",".join(lost) if lost else None
 
 
 def _minimal_evidence(out):
@@ -406,11 +446,17 @@ def main():
                     consecutive_schema[0] += 1
                     if consecutive_schema[0] >= 3:
                         trigger("3_consecutive_schema_failures")
-                if res.get("attempts", 0) >= 3:
-                    trigger("single_task_exhausted_3_attempts")
+                else:
+                    consecutive_schema[0] = 0
             n = done_n[0]
             if gw.requests >= 50 and gw.rate_limited / gw.requests > 0.10:
                 trigger("429_rate_gt_10pct")
+            if gw.consecutive_systemic >= 5:
+                trigger("5_consecutive_systemic_failures")
+            if n >= 20 and results["failed"] / n > 0.20:
+                trigger("batch_failure_rate_gt_20pct")
+            if n >= 20 and results["schema_failures"] / n > 0.05:
+                trigger("schema_fail_rate_gt_5pct")
             if n % 25 == 0 or n == len(recs):
                 print(f"[batch {batch_id}] {n}/{len(recs)} ok={results['ok']} "
                       f"failed={results['failed']} attempts={results['attempts']}",
