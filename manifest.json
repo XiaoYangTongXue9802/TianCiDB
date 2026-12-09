@@ -3,7 +3,7 @@
   "branch": "model/deepseek-v4.1-flash",
   "spec": "cloud-brief-v1.2",
   "created_at": "2026-12-09T00:20:45+08:00",
-  "updated_at": "2026-12-09T18:35:00+08:00",
+  "updated_at": "2026-12-09T18:40:00+08:00",
   "source": {
     "release": "source-v1",
     "poetry_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
@@ -1458,5 +1458,12 @@
       "birth_place": 2119,
       "aliases": 3197
     }
+  },
+  "source_reliability": {
+    "author_bio_tier": "secondary_compilation (内置古籍小传汇编)",
+    "cross_build_consistency": "1405/1405 明确的生卒跨度与公开库构建完全一致",
+    "faithfulness_audit": "200 位抽样：199 完全一致/留空，1 部分一致，0 明显不符",
+    "external_verification": "not_performed: 本环境外部源均被 WAF/验证码拦截（ctext Cloudflare、求闻百科阿里云WAF、百度验证码、百科 403）",
+    "known_gap": "小传自身的史实正确性未获独立核验；无小传的 2,337 位作者中 360 位含事实字段，平均置信度 0.04–0.10"
   }
 }
