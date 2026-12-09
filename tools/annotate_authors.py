@@ -45,7 +45,9 @@ AGENT = {"name": MODEL_SLUG, "model": MODEL_SLUG}
 BASE_URL = os.environ.get("TC_GATEWAY", "http://127.0.0.1:8002/v1")
 MODEL_ID = os.environ.get("TC_MODEL", "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free")
 REASONING_EFFORT = "medium"
-MAX_TOKENS = 8000
+# 输出长度交给 OmniRoute 管（模型侧 maxOutputTokenOverride=65536）；
+# 仅当显式设置 TC_MAX_TOKENS 时才在客户端限制（应急用）。
+MAX_TOKENS = int(os.environ["TC_MAX_TOKENS"]) if os.environ.get("TC_MAX_TOKENS") else None
 BATCH_SIZE = int(os.environ.get("TC_BATCH_SIZE", "500"))
 MAIN_SYNC = "44c7aec"  # main revision whose spec/templates this batch follows
 
@@ -125,13 +127,15 @@ class Gateway:
         self.consecutive_systemic = 0
 
     def chat(self, messages, timeout=300):
-        payload = json.dumps({
+        body = {
             "model": MODEL_ID,
             "messages": messages,
-            "max_tokens": MAX_TOKENS,
             "temperature": 0.2,
             "reasoning_effort": REASONING_EFFORT,
-        }, ensure_ascii=False).encode()
+        }
+        if MAX_TOKENS:
+            body["max_tokens"] = MAX_TOKENS
+        payload = json.dumps(body, ensure_ascii=False).encode()
         req = urllib.request.Request(
             f"{BASE_URL}/chat/completions", data=payload,
             headers={"Authorization": f"Bearer {self.key}",
