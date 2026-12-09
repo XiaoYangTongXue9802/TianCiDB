@@ -1,4 +1,0 @@
-{"task_id":"author:8207","source_id":8207,"reason":"Fail: intro 超过 150 字（171）","detail":"kind=content; attempts=3; context=有"}
-{"task_id":"author:13426","source_id":13426,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=5; context=有"}
-{"task_id":"author:1026","source_id":1026,"reason":"ValueError: evidence_claims_source_but_empty:cliques","detail":"kind=content; attempts=3; context=无"}
-{"task_id":"author:1909","source_id":1909,"reason":"ValueError: unbalanced json in response","detail":"kind=content; attempts=3; context=有"}

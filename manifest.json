@@ -3,7 +3,7 @@
   "branch": "model/deepseek-v4.1-flash",
   "spec": "cloud-brief-v1.2",
   "created_at": "2026-12-09T00:20:45+08:00",
-  "updated_at": "2026-12-09T14:26:23+08:00",
+  "updated_at": "2026-12-09T14:59:05+08:00",
   "source": {
     "release": "source-v1",
     "poetry_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
@@ -474,13 +474,52 @@
       "rate_limit_rate": 0.0,
       "aborted": false,
       "stop_reason": null
+    },
+    {
+      "batch": "000016",
+      "domain": "author",
+      "kind": "retry",
+      "retry_of": [
+        "author:1026",
+        "author:1909",
+        "author:8207",
+        "author:13426"
+      ],
+      "order": "poem_count_desc_id",
+      "main_sync": "44c7aec",
+      "window": null,
+      "rank_start": null,
+      "rank_end": null,
+      "file": "output/batches/batch-000016.jsonl.gz",
+      "count": 4,
+      "sha256": "2f6f0222838f7e8cda7834543e790f5da6dea17fc4139dc45c9d40f4d34b5862",
+      "evidence_file": "output/evidence/evidence-000016.jsonl.gz",
+      "evidence_count": 4,
+      "evidence_sha256": "c94f579b2f294925ac518cb55ea11733137614953094d284484ee03f271d6f31",
+      "requested": 4,
+      "partial_resumed": 0,
+      "unattempted": 0,
+      "skipped_completed": 0,
+      "ok": 4,
+      "failed": 0,
+      "schema_failures": 0,
+      "schema_fail_rate": 0.0,
+      "reasoning_effort": "medium",
+      "max_tokens": 8000,
+      "workers": 8,
+      "elapsed_sec": 153.2,
+      "requests": 4,
+      "rate_limited_429": 0,
+      "rate_limit_rate": 0.0,
+      "aborted": false,
+      "stop_reason": null
     }
   ],
   "coverage": {
     "authors": {
       "requested": 7500,
-      "ok": 7454,
-      "failed": 4
+      "ok": 7458,
+      "failed": 0
     },
     "poems": {
       "requested": 0,
@@ -488,24 +527,7 @@
       "failed": 0
     }
   },
-  "failed": [
-    {
-      "task_id": "author:8207",
-      "reason": "Fail: intro 超过 150 字（171）"
-    },
-    {
-      "task_id": "author:13426",
-      "reason": "ValueError: no json object in response"
-    },
-    {
-      "task_id": "author:1026",
-      "reason": "ValueError: evidence_claims_source_but_empty:cliques"
-    },
-    {
-      "task_id": "author:1909",
-      "reason": "ValueError: unbalanced json in response"
-    }
-  ],
+  "failed": [],
   "corrections": [
     {
       "batch": "000001",
