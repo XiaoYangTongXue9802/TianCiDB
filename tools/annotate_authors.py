@@ -344,6 +344,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch", type=int, required=True)
     ap.add_argument("--rank-start", type=int, default=None)
+    ap.add_argument("--rank-window", default=None,
+                    help="half-open rank window START:END; never steps past END")
+    ap.add_argument("--no-global-state", action="store_true",
+                    help="pipeline mode: do not write manifest.json/checkpoint.json")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--input", default=os.path.join(ROOT, "input/data/authors.jsonl.gz"))
     ap.add_argument("--poetry-db", default=os.path.join(ROOT, "src/poetry.db"))
@@ -377,20 +381,39 @@ def main():
                     continue
                 o = json.loads(line)
                 partial[o["record"]["task_id"]] = o
+    window = None
+    if args.rank_window:
+        try:
+            ws, we = (int(x) for x in args.rank_window.split(":"))
+        except ValueError:
+            sys.exit("--rank-window must be START:END")
+        if we <= ws:
+            sys.exit("--rank-window interval is empty")
+        window = (ws, we)
+
     picked, skipped = [], 0
-    for rank in range(rank_start, len(order)):
+    if window:
+        rank_start = window[0]
+        scan = range(window[0], min(window[1], len(order)))
+        limit = None
+    else:
+        scan = range(rank_start, len(order))
+        limit = BATCH_SIZE - len(partial)
+    for rank in scan:
         rec = order[rank]
         if rec["task_id"] in done or rec["task_id"] in partial:
             skipped += 1
             continue
         picked.append((rank, rec))
-        if len(picked) + len(partial) >= BATCH_SIZE:
+        if limit is not None and len(picked) >= limit:
             break
     if not picked:
         print(json.dumps({"batch": batch_id, "done": True,
-                          "message": "no uncompleted authors left"}, ensure_ascii=False))
+                          "message": "no uncompleted authors in range",
+                          "window": list(window) if window else None,
+                          "rank_start": rank_start}, ensure_ascii=False))
         return
-    rank_end = picked[-1][0]
+    rank_end = (window[1] - 1) if window else picked[-1][0]
     recs = []
     for _, rec in picked:
         rec["_run_id"] = run_id
@@ -521,7 +544,9 @@ def main():
 
     mpath = os.path.join(ROOT, "manifest.json")
     manifest = {}
-    if os.path.exists(mpath):
+    if args.no_global_state:
+        manifest = {"batches": []}
+    elif os.path.exists(mpath):
         with open(mpath, encoding="utf-8") as fh:
             manifest = json.load(fh)
     inp = json.load(open(os.path.join(ROOT, "input", "manifest.json"), encoding="utf-8"))
@@ -552,6 +577,7 @@ def main():
         "domain": "author",
         "order": "poem_count_desc_id",
         "main_sync": MAIN_SYNC,
+        "window": list(window) if window else None,
         "rank_start": rank_start,
         "rank_end": rank_end,
         "file": f"output/batches/batch-{batch_id}.jsonl.gz",
@@ -589,15 +615,21 @@ def main():
     manifest["failed"] = (manifest.get("failed") or []) + [
         {"task_id": f["task_id"], "reason": f["reason"]} for f in failed]
     manifest["failed"] = manifest["failed"][-500:]
-    with open(mpath, "w", encoding="utf-8") as fh:
-        json.dump(manifest, fh, ensure_ascii=False, indent=2)
-        fh.write("\n")
+    if not args.no_global_state:
+        with open(mpath, "w", encoding="utf-8") as fh:
+            json.dump(manifest, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
 
     attempted = [rank for (rank, _), res in zip(picked, outcomes) if res is not None]
     if stop.is_set() and unattempted:
         next_rank = min(unattempted)
     else:
         next_rank = rank_end + 1
+    if args.no_global_state:
+        ckpt = {}
+    if window:
+        # window mode: the pipeline advances the cursor only after in-order commits
+        next_rank = ckpt.get("next_author_rank") or rank_start
     ckpt.update({
         "model": MODEL_SLUG,
         "source_release": "source-v1",
@@ -610,13 +642,14 @@ def main():
         "next_poem_id": ckpt.get("next_poem_id") or 1,
         "updated_at": now_iso(),
     })
-    with open(cpath, "w", encoding="utf-8") as fh:
-        json.dump(ckpt, fh, ensure_ascii=False, indent=2)
-        fh.write("\n")
+    if not args.no_global_state:
+        with open(cpath, "w", encoding="utf-8") as fh:
+            json.dump(ckpt, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
 
     report = {
         "batch": batch_id,
-        "rank_window": [rank_start, rank_end],
+        "rank_window": list(window) if window else [rank_start, rank_end],
         "requested": len(recs) + len(partial),
         "partial_resumed": len(partial),
         "unattempted": len(unattempted),
