@@ -3,7 +3,7 @@
   "branch": "model/deepseek-v4.1-flash",
   "spec": "cloud-brief-v1.2",
   "created_at": "2026-12-09T00:20:45+08:00",
-  "updated_at": "2026-12-09T12:27:21+08:00",
+  "updated_at": "2026-12-09T12:42:55+08:00",
   "source": {
     "release": "source-v1",
     "poetry_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
@@ -226,13 +226,44 @@
       "rate_limit_rate": 0.0,
       "aborted": false,
       "stop_reason": null
+    },
+    {
+      "batch": "000008",
+      "domain": "author",
+      "order": "poem_count_desc_id",
+      "main_sync": "44c7aec",
+      "rank_start": 3055,
+      "rank_end": 3577,
+      "file": "output/batches/batch-000008.jsonl.gz",
+      "count": 498,
+      "sha256": "5b819ecdf1171dfc8bab0f64cf102f9aa612d49b1e0469c20a0131877f46cc51",
+      "evidence_file": "output/evidence/evidence-000008.jsonl.gz",
+      "evidence_count": 498,
+      "evidence_sha256": "9bab566b29a0e5ff8be349e62a5007a8c70a84fa6fd83d96955b935e53a83a48",
+      "requested": 500,
+      "partial_resumed": 0,
+      "unattempted": 0,
+      "skipped_completed": 23,
+      "ok": 498,
+      "failed": 2,
+      "schema_failures": 2,
+      "schema_fail_rate": 0.004,
+      "reasoning_effort": "medium",
+      "max_tokens": 8000,
+      "workers": 128,
+      "elapsed_sec": 933.9,
+      "requests": 519,
+      "rate_limited_429": 0,
+      "rate_limit_rate": 0.0,
+      "aborted": false,
+      "stop_reason": null
     }
   ],
   "coverage": {
     "authors": {
-      "requested": 3500,
-      "ok": 3456,
-      "failed": 2
+      "requested": 4000,
+      "ok": 3954,
+      "failed": 4
     },
     "poems": {
       "requested": 0,
@@ -248,6 +279,14 @@
     {
       "task_id": "author:13426",
       "reason": "ValueError: no json object in response"
+    },
+    {
+      "task_id": "author:1026",
+      "reason": "ValueError: evidence_claims_source_but_empty:cliques"
+    },
+    {
+      "task_id": "author:1909",
+      "reason": "ValueError: unbalanced json in response"
     }
   ],
   "corrections": [
