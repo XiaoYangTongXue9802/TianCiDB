@@ -124,11 +124,44 @@ def update_checkpoint(repo, committed_windows):
     return end
 
 
+PROGRESS_RE = __import__("re").compile(r"\[batch \d+\] (\d+)/(\d+)")
+
+
+def batch_progress(repo, batch, item):
+    """Fraction of the batch's window already handled (0..1]. Log first, partial fallback."""
+    bid = f"{batch:06d}"
+    log = os.path.join(repo, "output", f".pipeline-{bid}.log")
+    if os.path.exists(log):
+        try:
+            with open(log, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            matches = PROGRESS_RE.findall(text)
+            if matches:
+                done, total = (int(x) for x in matches[-1])
+                if total:
+                    return min(done / total, 1.0)
+        except OSError:
+            pass
+    partial = os.path.join(repo, "output", f".partial-{bid}.jsonl")
+    window = max(item["end"] - item["start"], 1)
+    if os.path.exists(partial):
+        try:
+            with open(partial, encoding="utf-8") as fh:
+                return min(sum(1 for _ in fh) / window, 1.0)
+        except OSError:
+            pass
+    return 0.0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", required=True)
     ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--max-inflight", type=int, default=2)
+    ap.add_argument("--max-inflight", type=int, default=2,
+                    help="hard cap on concurrent batches")
+    ap.add_argument("--topup-at", type=float, default=0.9,
+                    help="start the next batch only when the oldest in-flight batch "
+                         "has finished at least this fraction of its window (default 0.9)")
     ap.add_argument("--repo", default=ROOT)
     ap.add_argument("--ledger", default=None)
     ap.add_argument("--git", action="store_true")
@@ -151,26 +184,33 @@ def main():
     t0 = time.time()
 
     while pending or procs:
-        # start batches while under the in-flight cap
-        while pending and len(procs) < args.max_inflight:
+        # start policy: one batch normally; a second is a sparse top-up that only
+        # starts once the oldest in-flight batch is nearly done (--topup-at).
+        may_start = False
+        if pending and not procs:
+            may_start = True                      # avoid an idle gap
+        elif pending and len(procs) < args.max_inflight:
+            oldest = min(procs.values(), key=lambda st: st["started_at"])
+            if batch_progress(repo, oldest["item"]["batch"], oldest["item"]) >= args.topup_at:
+                may_start = True
+        if may_start and pending and len(procs) < args.max_inflight:
             item = pending[0]
             b = item["batch"]
-            delay = stagger.get(b, 0)
-            if time.time() - t0 < delay:
-                break
-            pending.pop(0)
-            cmd = [PY, "-u", os.path.join(repo, "tools", "annotate_authors.py"),
-                   "--batch", str(b), "--workers", str(args.workers),
-                   "--rank-window", f"{item['start']}:{item['end']}",
-                   "--no-global-state"]
-            log = os.path.join(repo, "output", f".pipeline-{b:06d}.log")
-            os.makedirs(os.path.dirname(log), exist_ok=True)
-            fh = open(log, "w", encoding="utf-8")
-            proc = subprocess.Popen(cmd, cwd=repo, stdout=fh, stderr=subprocess.STDOUT)
-            procs[b] = {"proc": proc, "fh": fh, "item": item, "started": now()}
-            led["events"].append({"event": "start", "batch": f"{b:06d}",
-                                  "window": [item["start"], item["end"]], "at": now()})
-            save_ledger(ledger_path, led)
+            if time.time() - t0 >= stagger.get(b, 0):
+                pending.pop(0)
+                cmd = [PY, "-u", os.path.join(repo, "tools", "annotate_authors.py"),
+                       "--batch", str(b), "--workers", str(args.workers),
+                       "--rank-window", f"{item['start']}:{item['end']}",
+                       "--no-global-state"]
+                log = os.path.join(repo, "output", f".pipeline-{b:06d}.log")
+                os.makedirs(os.path.dirname(log), exist_ok=True)
+                fh = open(log, "w", encoding="utf-8")
+                proc = subprocess.Popen(cmd, cwd=repo, stdout=fh, stderr=subprocess.STDOUT)
+                procs[b] = {"proc": proc, "fh": fh, "item": item, "started": now(),
+                            "started_at": time.time()}
+                led["events"].append({"event": "start", "batch": f"{b:06d}",
+                                      "window": [item["start"], item["end"]], "at": now()})
+                save_ledger(ledger_path, led)
 
         # reap
         for b in list(procs):
