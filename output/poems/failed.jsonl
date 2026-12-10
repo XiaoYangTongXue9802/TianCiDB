@@ -1,0 +1,4 @@
+{"task_id":"poem:255","source_id":255,"reason":"JSONDecodeError: Expecting ',' delimiter: line 1 column 5497 (char 5496)","detail":"kind=content; attempts=3"}
+{"task_id":"poem:277","source_id":277,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:387","source_id":387,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:484","source_id":484,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
