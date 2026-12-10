@@ -39,3 +39,15 @@
 {"task_id":"poem:2824","source_id":2824,"reason":"ValueError: evidence 缺项: /rare_chars/0, /rare_chars/1, /rare_chars/2, /rare_chars/3, /rare_chars/4","detail":"kind=content; attempts=3"}
 {"task_id":"poem:2876","source_id":2876,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
 {"task_id":"poem:2973","source_id":2973,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3169","source_id":3169,"reason":"ValueError: evidence 缺项: /rare_chars/0, /rare_chars/1","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3179","source_id":3179,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3202","source_id":3202,"reason":"ValueError: evidence_claims_source_but_empty:/notes/3/gloss","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3213","source_id":3213,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3254","source_id":3254,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3381","source_id":3381,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3408","source_id":3408,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3445","source_id":3445,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3446","source_id":3446,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3535","source_id":3535,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3614","source_id":3614,"reason":"ValueError: evidence_basis_invalid:/creation","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3635","source_id":3635,"reason":"ValueError: evidence_claims_source_but_empty:/notes/4/gloss","detail":"kind=content; attempts=3"}
