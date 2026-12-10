@@ -2,3 +2,8 @@
 {"task_id":"poem:277","source_id":277,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:387","source_id":387,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
 {"task_id":"poem:484","source_id":484,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:542","source_id":542,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:548","source_id":548,"reason":"Fail: imagery 超过 6 项","detail":"kind=content; attempts=3"}
+{"task_id":"poem:818","source_id":818,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:842","source_id":842,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3"}
+{"task_id":"poem:943","source_id":943,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
