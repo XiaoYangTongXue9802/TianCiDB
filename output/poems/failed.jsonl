@@ -11,3 +11,11 @@
 {"task_id":"poem:1130","source_id":1130,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3"}
 {"task_id":"poem:1192","source_id":1192,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
 {"task_id":"poem:1246","source_id":1246,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1641","source_id":1641,"reason":"ValueError: evidence_claims_source_but_empty:/notes/1/gloss","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1696","source_id":1696,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1732","source_id":1732,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1744","source_id":1744,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1754","source_id":1754,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1799","source_id":1799,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1803","source_id":1803,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1992","source_id":1992,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
