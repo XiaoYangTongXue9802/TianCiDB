@@ -7,3 +7,7 @@
 {"task_id":"poem:818","source_id":818,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
 {"task_id":"poem:842","source_id":842,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3"}
 {"task_id":"poem:943","source_id":943,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1050","source_id":1050,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1130","source_id":1130,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1192","source_id":1192,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:1246","source_id":1246,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
