@@ -68,3 +68,6 @@
 {"task_id":"poem:4474","source_id":4474,"reason":"ValueError: evidence 缺项: /rare_chars/0, /rare_chars/1","detail":"kind=content; attempts=3"}
 {"task_id":"poem:4484","source_id":4484,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
 {"task_id":"poem:4509","source_id":4509,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4660","source_id":4660,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4986","source_id":4986,"reason":"ValueError: evidence_claims_source_but_empty:/notes/6/gloss","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4989","source_id":4989,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
