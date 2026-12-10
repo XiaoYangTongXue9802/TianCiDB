@@ -51,3 +51,13 @@
 {"task_id":"poem:3535","source_id":3535,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
 {"task_id":"poem:3614","source_id":3614,"reason":"ValueError: evidence_basis_invalid:/creation","detail":"kind=content; attempts=3"}
 {"task_id":"poem:3635","source_id":3635,"reason":"ValueError: evidence_claims_source_but_empty:/notes/4/gloss","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3650","source_id":3650,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3655","source_id":3655,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3705","source_id":3705,"reason":"Fail: imagery 超过 6 项","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3713","source_id":3713,"reason":"ValueError: evidence_basis_invalid:creation","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3736","source_id":3736,"reason":"ValueError: evidence 缺项: /rare_chars/0, /rare_chars/1, /rare_chars/2, /rare_chars/3","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3914","source_id":3914,"reason":"Fail: translation 行数 8 != 原文非空行数 6","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3942","source_id":3942,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:3998","source_id":3998,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4092","source_id":4092,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4114","source_id":4114,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
