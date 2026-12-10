@@ -61,3 +61,10 @@
 {"task_id":"poem:3998","source_id":3998,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
 {"task_id":"poem:4092","source_id":4092,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
 {"task_id":"poem:4114","source_id":4114,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4340","source_id":4340,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4348","source_id":4348,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4368","source_id":4368,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4386","source_id":4386,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4474","source_id":4474,"reason":"ValueError: evidence 缺项: /rare_chars/0, /rare_chars/1","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4484","source_id":4484,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:4509","source_id":4509,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
