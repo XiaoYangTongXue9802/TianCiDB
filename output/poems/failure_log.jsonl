@@ -1,0 +1,4 @@
+{"batch":"000049","ts":"2026-12-11T18:54:52+08:00","prompt_version":"poem-v3","task_id":"poem:6377","source_id":6377,"reason":"Fail: imagery 含词表外取值: ['莲']","detail":"kind=content; attempts=3"}
+{"batch":"000051","ts":"2026-12-11T20:43:38+08:00","prompt_version":"poem-v3","task_id":"poem:7527","source_id":7527,"reason":"Fail: rare_chars.char 不在原文: 彿","detail":"kind=content; attempts=3"}
+{"batch":"000052","ts":"2026-12-11T21:33:45+08:00","prompt_version":"poem-v3","task_id":"poem:7802","source_id":7802,"reason":"Fail: imagery 含词表外取值: ['鸥']","detail":"kind=content; attempts=3"}
+{"batch":"000053","ts":"2026-12-11T22:27:36+08:00","prompt_version":"poem-v3","task_id":"poem:8487","source_id":8487,"reason":"Fail: imagery 含词表外取值: ['镜']","detail":"kind=content; attempts=3"}
