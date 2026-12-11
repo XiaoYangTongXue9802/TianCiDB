@@ -31,6 +31,7 @@ from annotate_authors import (  # noqa: E402
 )
 
 BATCH_SIZE = int(os.environ.get("TC_POEM_BATCH_SIZE", "500"))
+PROMPT_VERSION = "poem-v2"  # v1 = 批次 000030-000045；v2 修掉 notes 证据与 evidence basis 矛盾
 MAX_LINES = int(os.environ.get("TC_POEM_MAX_LINES", "40"))
 N_NOTES, N_FAMOUS, N_ALLUSIONS, N_RARE = 12, 5, 5, 8
 REQUEST_TIMEOUT = int(os.environ.get("TC_POEM_TIMEOUT", "90"))
@@ -86,8 +87,8 @@ evidence：为"非显然的事实"逐项给证据，一律用 JSON Pointer 指�
 - allusions 每一条：/allusions/0、/allusions/1 …（basis=史料 或 学界共识，sources 必须写书名/篇名）
 - famous_lines 每一条：/famous_lines/0 …（basis=学界共识 或 史料，sources 写收录该句的选本/辞典）
 - rare_chars 每一条：/rare_chars/0 …（basis=原文，sources 用 source_text，claim 写读音与义）
-- notes 每一条的释义：/notes/0/gloss、/notes/1/gloss …（basis=史料 + sources 写字书/辞书/笺注，
-  或 basis=原文 表示只是字面直解，此时 sources 可留空）
+- notes 每一条的释义：/notes/0/gloss、/notes/1/gloss …（basis=史料 + sources 写字书/辞书/笺注；
+  basis=原文 表示只是字面直解，同样要给 source_text 出处，**不能留空**）
 - creation：/creation（basis=不可考 时 sources 留空；basis=编年考证/学界共识/合理推断 时必须给 book 或 database 出处）
 必给，整个字段组一条即可：
 /content_kind（文体判断依据：句式、字数、用韵）、/themes、/imagery、/difficulty、/translation、/appreciation
@@ -99,6 +100,10 @@ basis 只能取 原文 / 史料 / 学界共识 / 合理推断 / 不可考。
 basis 为 史料 / 学界共识 / 原文 时必须给 sources（含 type+ref）；否则 sources 留空数组 []，
 confidence 不超过 0.7。type 只能取 web / book / database / source_text / other。
 
+注意：evidence 里的 basis 与 output.creation.basis 不是同一套词表。evidence 里给 /creation 的
+那条，basis 只能写 史料 / 学界共识 / 合理推断 / 不可考（是「编年考证」就写 史料 或 学界共识），
+不能写 编年考证 或 无。evidence 里不要出现空数组字段——某个字段没有证据就整个键不写。
+
 硬性要求：
 1. 严禁编造典故出处、地名、系年、名句；查不到就留空 / basis=不可考。
 2. 不重写、不改写、不校勘原文正文；translation 只做逐行对译。
@@ -107,7 +112,7 @@ confidence 不超过 0.7。type 只能取 web / book / database / source_text / 
 5. 数组项数、字数上限是硬校验，超一项/超一字都会整条作废。"""
 
 FEWSHOT = """示例（结构参考，不要照抄内容）：
-{"output":{"content_kind":"诗","themes":["思乡"],"seasons":["秋"],"festivals":[],"emotions":["孤寂"],"imagery":["月","雁"],"translation":["床前明月光","疑是地上霜"],"notes":[{"term":"疑是","type":"词","gloss":"好像是"}],"appreciation":"以月光起笔，用霜的错觉写秋夜清冷，再由静景转入动作，把思乡落到举头低头之间，语言浅白而余味悠长。","famous_lines":[{"text":"举头望明月","meaning":"抬头见月，乡思顿起"}],"difficulty":1,"rare_chars":[],"allusions":[],"creation":{"year":null,"year_label":null,"place":null,"place_present":null,"occasion":null,"basis":"不可考","confidence":0},"word_tune":null,"confidence":{"themes":0.7,"seasons":0.6,"festivals":0.0,"emotions":0.6,"translation":0.9,"notes":0.6,"appreciation":0.8,"famous_lines":0.9,"difficulty":0.8,"rare_chars":0.0,"allusions":0.0,"imagery":0.8,"creation":0}},"evidence":{"content_kind":[{"field":"/content_kind","claim":"五言绝句，四句二十字，偶句押韵","basis":"原文","confidence":0.9,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"themes":[{"field":"/themes","claim":"由望月思乡落到故乡之思","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"imagery":[{"field":"/imagery","claim":"原文实写月光与疑霜","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"translation":[{"field":"/translation","claim":"逐行对译，四句对应四条","basis":"原文","confidence":0.9,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"notes":[{"field":"/notes/0/gloss","claim":"「疑是」为「好像是」之意","basis":"原文","confidence":0.8,"sources":[]}],"famous_lines":[{"field":"/famous_lines/0","claim":"举头望明月为历代选本必收名句","basis":"学界共识","confidence":0.6,"sources":[{"type":"book","ref":"《唐诗三百首》"}]}],"creation":[{"field":"/creation","claim":"作者行迹无确证系年","basis":"不可考","confidence":0,"sources":[]}]}}"""
+{"output":{"content_kind":"诗","themes":["思乡"],"seasons":["秋"],"festivals":[],"emotions":["孤寂"],"imagery":["月","雁"],"translation":["床前明月光","疑是地上霜"],"notes":[{"term":"疑是","type":"词","gloss":"好像是"}],"appreciation":"以月光起笔，用霜的错觉写秋夜清冷，再由静景转入动作，把思乡落到举头低头之间，语言浅白而余味悠长。","famous_lines":[{"text":"举头望明月","meaning":"抬头见月，乡思顿起"}],"difficulty":1,"rare_chars":[],"allusions":[],"creation":{"year":null,"year_label":null,"place":null,"place_present":null,"occasion":null,"basis":"不可考","confidence":0},"word_tune":null,"confidence":{"themes":0.7,"seasons":0.6,"festivals":0.0,"emotions":0.6,"translation":0.9,"notes":0.6,"appreciation":0.8,"famous_lines":0.9,"difficulty":0.8,"rare_chars":0.0,"allusions":0.0,"imagery":0.8,"creation":0}},"evidence":{"content_kind":[{"field":"/content_kind","claim":"五言绝句，四句二十字，偶句押韵","basis":"原文","confidence":0.9,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"themes":[{"field":"/themes","claim":"由望月思乡落到故乡之思","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"imagery":[{"field":"/imagery","claim":"原文实写月光与疑霜","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"translation":[{"field":"/translation","claim":"逐行对译，四句对应四条","basis":"原文","confidence":0.9,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"notes":[{"field":"/notes/0/gloss","claim":"「疑是」为「好像是」之意","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"famous_lines":[{"field":"/famous_lines/0","claim":"举头望明月为历代选本必收名句","basis":"学界共识","confidence":0.6,"sources":[{"type":"book","ref":"《唐诗三百首》"}]}],"creation":[{"field":"/creation","claim":"作者行迹无确证系年","basis":"不可考","confidence":0,"sources":[]}]}}"""
 
 
 def load_poems(path):
@@ -231,6 +236,20 @@ def _hint_for(reason):
     if "appreciation 超过 200" in r:
         return ("上一次 appreciation 超过 200 字硬上限。压到 80–150 字，"
                 "保留核心判断，不要为凑长度加空话。只输出完整 JSON。")
+    if "evidence_claims_source_but_empty" in r:
+        return ("上一次 evidence 里 basis 写了 原文/史料/学界共识，但 sources 是空数组，被判无据。"
+                "这三类 basis 必须给可定位来源：原文类给 "
+                '{"type":"source_text","ref":"poems_zh_hans.id=<该诗 id>"}，'
+                "史料/学界共识给书名篇名。只有 basis=合理推断/不可考 才允许 sources 为空。"
+                "notes 的每条证据要指到 /notes/N/gloss 并同样给 source_text。只输出完整 JSON。")
+    if "evidence_basis_invalid" in r:
+        return ("上一次某条 evidence 的 basis 取值非法。evidence 的 basis 只有五个值："
+                "原文/史料/学界共识/合理推断/不可考；不要写 creation.basis 里的 编年考证 或 无。"
+                "给 /creation 那条用 史料 或 学界共识。只输出完整 JSON。")
+    if "evidence_field_empty" in r:
+        return ("上一次 evidence 里有空数组字段。某个字段没有证据就整个键不要写，"
+                "不要留 []；但有内容的字段（notes/allusions/famous_lines/rare_chars 的每一项）"
+                "必须各有一条。只输出完整 JSON。")
     if "不是原文子串" in r or "不在原文" in r:
         return ("notes.term / famous_lines.text / allusions.text / rare_chars.char "
                 "必须逐字摘抄输入 content 中的连续片段，不能改写、不能加标点、不能用简称。"
@@ -309,6 +328,8 @@ def main():
     ap.add_argument("--rank-start", type=int, default=None)
     ap.add_argument("--rank-window", default=None,
                     help="half-open rank window START:END; never steps past END")
+    ap.add_argument("--task-ids", default=None,
+                    help="retry mode: only these poem ids (poem: prefix optional), id ascending")
     ap.add_argument("--no-global-state", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--input", default=os.path.join(ROOT, "input/data/poems.jsonl.gz"))
@@ -345,8 +366,24 @@ def main():
                     o = json.loads(line)
                     partial[o["record"]["task_id"]] = o
 
+    retry_ids = None
+    if args.task_ids:
+        retry_ids = []
+        for part in args.task_ids.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            if ":" in part:
+                dom, num = part.split(":", 1)
+                if dom != "poem":
+                    sys.exit(f"--task-ids only supports poem:*: {part!r}")
+            else:
+                num = part
+            retry_ids.append(int(num))
+        retry_ids = sorted(set(retry_ids))
+
     window = None
-    if args.rank_window:
+    if args.rank_window and not retry_ids:
         try:
             ws, we = (int(x) for x in args.rank_window.split(":"))
         except ValueError:
@@ -355,28 +392,43 @@ def main():
             sys.exit("--rank-window interval is empty")
         window = (ws, we)
 
-    scan_end = len(rows) if window is None else min(window[1], len(rows))
     picked, skipped, manual = [], 0, []
-    for rank in range(rank_start, scan_end):
-        rec = rows[rank]
-        if rec["task_id"] in done or rec["task_id"] in partial:
-            skipped += 1
-            continue
-        nlines = len([ln for ln in rec["content"] if ln.strip()])
-        if nlines > args.max_lines:
-            manual.append({"task_id": rec["task_id"], "source_id": rec["source_id"],
-                           "line_count": nlines,
-                           "reason": "long_text_needs_manual"})
-            continue
-        picked.append((rank, rec))
-        if len(picked) >= BATCH_SIZE - len(partial):
-            break
+    if retry_ids is not None:
+        by_id = {rec["source_id"]: (rank, rec) for rank, rec in enumerate(rows)}
+        missing = [i for i in retry_ids if i not in by_id]
+        if missing:
+            sys.exit(f"--task-ids not found in poem shard: {missing}")
+        rank_start = None
+        scan_end = len(rows)
+        for i in retry_ids:
+            rank, rec = by_id[i]
+            if rec["task_id"] in done:
+                skipped += 1
+                continue
+            picked.append((rank, rec))
+    else:
+        scan_end = len(rows) if window is None else min(window[1], len(rows))
+        for rank in range(rank_start, scan_end):
+            rec = rows[rank]
+            if rec["task_id"] in done or rec["task_id"] in partial:
+                skipped += 1
+                continue
+            nlines = len([ln for ln in rec["content"] if ln.strip()])
+            if nlines > args.max_lines:
+                manual.append({"task_id": rec["task_id"], "source_id": rec["source_id"],
+                               "line_count": nlines,
+                               "reason": "long_text_needs_manual"})
+                continue
+            picked.append((rank, rec))
+            if len(picked) >= BATCH_SIZE - len(partial):
+                break
     if not picked and not manual:
         print(json.dumps({"batch": batch_id, "done": True,
                           "message": "no uncompleted poems in range",
-                          "rank_start": rank_start}, ensure_ascii=False))
+                          "rank_start": rank_start, "retry_ids": retry_ids},
+                         ensure_ascii=False))
         return
-    rank_end = picked[-1][0] if picked else (manual[-1]["source_id"] and scan_end - 1)
+    rank_end = max(r for r, _ in picked) if picked else scan_end - 1
     for _, rec in picked:
         rec["_run_id"] = run_id
 
@@ -501,7 +553,23 @@ def main():
                                         separators=(",", ":")) + "\n")
 
     failed_path = os.path.join(out_root, "failed.jsonl")
-    if failed:
+    if retry_ids is not None:
+        succeeded = {r["task_id"] for r in records}
+        old = {}
+        if os.path.exists(failed_path):
+            with open(failed_path, encoding="utf-8") as fh:
+                for line in fh:
+                    if line.strip():
+                        o = json.loads(line)
+                        old[o["task_id"]] = o
+        kept = {tid: e for tid, e in old.items() if tid not in succeeded}
+        for f in failed:
+            kept[f["task_id"]] = f
+        with open(failed_path, "w", encoding="utf-8") as fh:
+            for k in sorted(kept, key=lambda t: int(t.split(":")[1])):
+                fh.write(json.dumps(kept[k], ensure_ascii=False,
+                                    separators=(",", ":")) + "\n")
+    elif failed:
         uniq = {}
         if os.path.exists(failed_path):
             with open(failed_path, encoding="utf-8") as fh:
@@ -519,12 +587,16 @@ def main():
     next_rank = min(unattempted) if (stop.is_set() and unattempted) else rank_end + 1
     if window:
         next_rank = min(next_rank, window[1])
+    if retry_ids is not None:
+        next_rank = ckpt.get("next_poem_rank") or 0
     next_id = rows[next_rank]["source_id"] if next_rank < len(rows) else None
 
     batch_entry = {
         "batch": batch_id,
         "domain": "poem",
-        "kind": "normal",
+        "kind": "retry" if retry_ids is not None else "normal",
+        "retry_of": [f"poem:{i}" for i in retry_ids] if retry_ids is not None else None,
+        "prompt_version": PROMPT_VERSION,
         "order": "id_asc",
         "main_sync": MAIN_SYNC,
         "window": list(window) if window else None,
@@ -568,12 +640,33 @@ def main():
                               if b.get("batch") != batch_id]
         manifest["batches"].append(batch_entry)
         pb = [b for b in manifest["batches"] if b.get("domain") == "poem"]
-        manifest["coverage"]["poems"] = {
-            "requested": sum(b.get("count", 0) + b.get("failed", 0) for b in pb),
-            "ok": sum(b.get("ok", 0) for b in pb),
-            "failed": sum(b.get("failed", 0) for b in pb),
-            "batches": len(pb),
-        }
+        if retry_ids is not None:
+            ok_ids = set()
+            for name in sorted(os.listdir(batches_root)):
+                if not name.endswith(".jsonl.gz"):
+                    continue
+                with gzip.open(os.path.join(batches_root, name), "rt",
+                               encoding="utf-8") as fh:
+                    for line in fh:
+                        if line.strip():
+                            ok_ids.add(json.loads(line)["task_id"])
+            failed_n = 0
+            if os.path.exists(failed_path):
+                with open(failed_path, encoding="utf-8") as fh:
+                    failed_n = sum(1 for ln in fh if ln.strip())
+            manifest["coverage"]["poems"] = {
+                "requested": len(ok_ids) + failed_n,
+                "ok": len(ok_ids),
+                "failed": failed_n,
+                "batches": len(pb),
+            }
+        else:
+            manifest["coverage"]["poems"] = {
+                "requested": sum(b.get("count", 0) + b.get("failed", 0) for b in pb),
+                "ok": sum(b.get("ok", 0) for b in pb),
+                "failed": sum(b.get("failed", 0) for b in pb),
+                "batches": len(pb),
+            }
         manifest["updated_at"] = now_iso()
         with open(mpath, "w", encoding="utf-8") as fh:
             json.dump(manifest, fh, ensure_ascii=False, indent=2)
