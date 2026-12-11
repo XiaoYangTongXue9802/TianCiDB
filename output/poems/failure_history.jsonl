@@ -1,0 +1,91 @@
+{"task_id":"poem:4368","source_id":4368,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"37e1397","ts":"2026-12-11T14:51:23+08:00"}
+{"task_id":"poem:255","source_id":255,"reason":"JSONDecodeError: Expecting ',' delimiter: line 1 column 5497 (char 5496)","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:277","source_id":277,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:387","source_id":387,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:484","source_id":484,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:542","source_id":542,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:548","source_id":548,"reason":"Fail: imagery 超过 6 项","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:818","source_id":818,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:842","source_id":842,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:943","source_id":943,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1050","source_id":1050,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1130","source_id":1130,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1192","source_id":1192,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1246","source_id":1246,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1641","source_id":1641,"reason":"ValueError: evidence_claims_source_but_empty:/notes/1/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1696","source_id":1696,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1732","source_id":1732,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1744","source_id":1744,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1754","source_id":1754,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1799","source_id":1799,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1803","source_id":1803,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:1992","source_id":1992,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2032","source_id":2032,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2034","source_id":2034,"reason":"ValueError: evidence 缺项: /rare_chars/0","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2072","source_id":2072,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2186","source_id":2186,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2189","source_id":2189,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2199","source_id":2199,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2229","source_id":2229,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2329","source_id":2329,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2374","source_id":2374,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2474","source_id":2474,"reason":"ValueError: evidence_field_empty:allusions","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2507","source_id":2507,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2588","source_id":2588,"reason":"ValueError: evidence 缺项: /rare_chars/0, /rare_chars/1","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2604","source_id":2604,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2661","source_id":2661,"reason":"Fail: imagery 含词表外取值: ['鱼']","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2680","source_id":2680,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2806","source_id":2806,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2823","source_id":2823,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2824","source_id":2824,"reason":"ValueError: evidence 缺项: /rare_chars/0, /rare_chars/1, /rare_chars/2, /rare_chars/3, /rare_chars/4","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2876","source_id":2876,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:2973","source_id":2973,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3169","source_id":3169,"reason":"ValueError: evidence 缺项: /rare_chars/0, /rare_chars/1","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3179","source_id":3179,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3202","source_id":3202,"reason":"ValueError: evidence_claims_source_but_empty:/notes/3/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3213","source_id":3213,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3254","source_id":3254,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3381","source_id":3381,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3408","source_id":3408,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3445","source_id":3445,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3446","source_id":3446,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3535","source_id":3535,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3614","source_id":3614,"reason":"ValueError: evidence_basis_invalid:/creation","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3635","source_id":3635,"reason":"ValueError: evidence_claims_source_but_empty:/notes/4/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3650","source_id":3650,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3655","source_id":3655,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3705","source_id":3705,"reason":"Fail: imagery 超过 6 项","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3713","source_id":3713,"reason":"ValueError: evidence_basis_invalid:creation","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3736","source_id":3736,"reason":"ValueError: evidence 缺项: /rare_chars/0, /rare_chars/1, /rare_chars/2, /rare_chars/3","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3914","source_id":3914,"reason":"Fail: translation 行数 8 != 原文非空行数 6","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3942","source_id":3942,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:3998","source_id":3998,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4092","source_id":4092,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4114","source_id":4114,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4340","source_id":4340,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4348","source_id":4348,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4386","source_id":4386,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4474","source_id":4474,"reason":"ValueError: evidence 缺项: /rare_chars/0, /rare_chars/1","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4484","source_id":4484,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4509","source_id":4509,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4660","source_id":4660,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4986","source_id":4986,"reason":"ValueError: evidence_claims_source_but_empty:/notes/6/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:4989","source_id":4989,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5151","source_id":5151,"reason":"ValueError: evidence_basis_invalid:creation","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5178","source_id":5178,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5184","source_id":5184,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5187","source_id":5187,"reason":"ValueError: evidence_claims_source_but_empty:/notes/0/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5209","source_id":5209,"reason":"ValueError: evidence_basis_invalid:creation","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5210","source_id":5210,"reason":"Fail: notes.term 不是原文子串: 角招","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5214","source_id":5214,"reason":"ValueError: evidence_basis_invalid:creation","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5244","source_id":5244,"reason":"ValueError: evidence_claims_source_but_empty:/notes/2/gloss","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5247","source_id":5247,"reason":"Fail: translation 行数 5 != 原文非空行数 4","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5362","source_id":5362,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5382","source_id":5382,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5411","source_id":5411,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5454","source_id":5454,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5602","source_id":5602,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5705","source_id":5705,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5869","source_id":5869,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5905","source_id":5905,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
+{"task_id":"poem:5945","source_id":5945,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3","commit":"2affc0f","ts":"2026-12-11T11:33:33+08:00"}
