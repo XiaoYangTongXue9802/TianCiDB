@@ -31,7 +31,8 @@ from annotate_authors import (  # noqa: E402
 )
 
 BATCH_SIZE = int(os.environ.get("TC_POEM_BATCH_SIZE", "500"))
-PROMPT_VERSION = "poem-v2"  # v1 = 批次 000030-000045；v2 修掉 notes 证据与 evidence basis 矛盾
+PROMPT_VERSION = "poem-v3"  # v1=000030-000045；v2 修 notes 证据与 evidence basis 矛盾；
+# v3 扩意象词表、translation 按数组元素计行、重试提示带逐行原文、失败审计日志
 MAX_LINES = int(os.environ.get("TC_POEM_MAX_LINES", "40"))
 N_NOTES, N_FAMOUS, N_ALLUSIONS, N_RARE = 12, 5, 5, 8
 REQUEST_TIMEOUT = int(os.environ.get("TC_POEM_TIMEOUT", "90"))
@@ -56,9 +57,14 @@ appreciation, famous_lines, difficulty, rare_chars, allusions, creation, word_tu
 - festivals：0–2 项，只能取 {VOCAB(V.FESTIVALS)}；没有就留空。
 - emotions：0–3 项，只能取 {VOCAB(V.EMOTIONS)}。
 - imagery：0–6 项，只能取 {VOCAB(V.IMAGERY)}，只列原文确实出现的意象字词。
+  超过 6 项就只留原文里最突出的 6 个；词表外的字（如"鱼"没有就写"鱼"以外的同类）宁可不写。
 - translation：**逐行译文**，必须与原文非空行**一一对应、条数完全相同**：原文有几个非空行
   就输出几条，顺序一致，不得合并、不得拆分、不得增删；每行一条现代汉语白话译文，
   非诗文本也照原文行切分。译文只解释字面意思，不加赏析。
+  行由输入 content 数组决定：**数组一个元素就是一行**，条数必须等于元素个数，不是句数。
+  词里常见「别驾公馀无个事，得将诗酒与栽培。」这样用「，」把上下两个分句并在同一元素里，
+  它仍然只算**一行**，只能给一条译文；看到 5 个元素就只准输出 5 条，绝不按「，」「；」「、」
+  再拆成两条，也不要把两行并成一条。
 - notes：0–{N_NOTES} 项，每项恰好 {{"term","type","gloss"}}；term 必须**逐字摘自原文**
   （≤12 字），type 只能取 {VOCAB(V.NOTE_TYPES)}，gloss ≤40 字。只注典故、难词、人名、
   地名、制度、名物，不注常用字词。
@@ -69,6 +75,8 @@ appreciation, famous_lines, difficulty, rare_chars, allusions, creation, word_tu
 - difficulty：1–5 的整数（1 最浅显，5 最难），按用典密度、生僻字、句法难度判断。
 - rare_chars：0–{N_RARE} 项，每项恰好 {{"char","pinyin","gloss"}}；char 必须是原文中出现
   的**单个**生僻字，pinyin 给拼音（可带声调），gloss ≤20 字。common 字不要列。
+  这一项的证据最容易被漏：**每个 rare_chars 条目在 evidence 里都要有一条 /rare_chars/N**，
+  basis=原文 且 sources 给 source_text，列了几条就要几条证据。
 - allusions：0–{N_ALLUSIONS} 项，每项恰好 {{"text","source","note"}}；text 必须**逐字摘自
   原文**，source 写典故出处（如《史记·项羽本纪》），note ≤60 字解释。原文无典就留空数组。
 - creation：恰好 7 个键 year, year_label, place, place_present, occasion, basis, confidence。
@@ -227,11 +235,17 @@ def _minimal_evidence(out, rec):
                                           "ref": f"poems_zh_hans.id={rec['source_id']}"}]}]}
 
 
-def _hint_for(reason):
+def _hint_for(reason, rec=None):
     r = str(reason)
     if "translation 行数" in r:
-        return ("上一次 translation 条数与原文非空行数不一致。必须严格一一对应："
-                "原文每个非空行输出恰好一条译文，顺序不变，不合并、不拆分、不增删。"
+        head = ("上一次 translation 条数与原文行数不一致。行 = 输入 content 数组的一个元素，"
+                "不是句；即使一个元素里用「，」并了两句，也仍然只算一行、只给一条译文。")
+        if rec is not None:
+            lines = [ln.strip() for ln in rec["content"] if ln.strip()]
+            listing = "\n".join(f"{i + 1}. {ln}" for i, ln in enumerate(lines))
+            return (f"{head}原文恰好 {len(lines)} 行，translation 必须正好 {len(lines)} 条，"
+                    f"按下面这个顺序一行一条：\n{listing}\n只输出完整 JSON。")
+        return (head + "原文每个非空行输出恰好一条译文，顺序不变，不合并、不拆分、不增删。"
                 "只输出完整 JSON。")
     if "appreciation 超过 200" in r:
         return ("上一次 appreciation 超过 200 字硬上限。压到 80–150 字，"
@@ -246,6 +260,10 @@ def _hint_for(reason):
         return ("上一次某条 evidence 的 basis 取值非法。evidence 的 basis 只有五个值："
                 "原文/史料/学界共识/合理推断/不可考；不要写 creation.basis 里的 编年考证 或 无。"
                 "给 /creation 那条用 史料 或 学界共识。只输出完整 JSON。")
+    if "imagery" in r:
+        return ("上一次 imagery 不合格：只能取词表内的单词（每项 1 个字/词），最多 6 项。"
+                "超了就把最次要的删掉只留 6 个；词表外的意象宁可不写，不要写表外字。"
+                "只输出完整 JSON。")
     if "evidence_field_empty" in r:
         return ("上一次 evidence 里有空数组字段。某个字段没有证据就整个键不要写，"
                 "不要留 []；但有内容的字段（notes/allusions/famous_lines/rare_chars 的每一项）"
@@ -268,6 +286,7 @@ def _hint_for(reason):
 
 def annotate_one(gw, rec, intro, max_calls=None):
     max_calls = max_calls or MAX_ATTEMPTS
+    retry_cap = max(2, max_calls - 1)  # 让 TC_POEM_ATTEMPTS 真正生效（此前固定 3 次）
     user_prompt = build_user_prompt(rec, intro)
     src = rec["content"]
     messages = [{"role": "system", "content": SYSTEM},
@@ -310,11 +329,11 @@ def annotate_one(gw, rec, intro, max_calls=None):
             continue
         except Exception as exc:
             last_err = f"{type(exc).__name__}: {exc}"
-            if normal_retries < 2:
+            if normal_retries < retry_cap:
                 normal_retries += 1
                 messages = messages + [
                     {"role": "assistant", "content": "（上一次输出不合格）"},
-                    {"role": "user", "content": _hint_for(last_err)},
+                    {"role": "user", "content": _hint_for(last_err, rec)},
                 ]
                 continue
             break
@@ -507,6 +526,15 @@ def main():
             failed.append({"task_id": rec["task_id"], "source_id": rec["source_id"],
                            "reason": res["error"][:200],
                            "detail": f"kind={res.get('kind')}; attempts={res.get('attempts')}"})
+
+    if failed:
+        with open(os.path.join(out_root, "failure_log.jsonl"), "a",
+                  encoding="utf-8") as fh:
+            for f in failed:
+                fh.write(json.dumps({"batch": batch_id, "ts": now_iso(),
+                                     "prompt_version": PROMPT_VERSION, **f},
+                                    ensure_ascii=False,
+                                    separators=(",", ":")) + "\n")
 
     if os.path.exists(partial_path):
         merged = {}
