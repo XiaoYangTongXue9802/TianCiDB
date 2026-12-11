@@ -1,1 +1,2 @@
 {"task_id":"poem:6377","source_id":6377,"reason":"Fail: imagery 含词表外取值: ['莲']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:7527","source_id":7527,"reason":"Fail: rare_chars.char 不在原文: 彿","detail":"kind=content; attempts=3"}
