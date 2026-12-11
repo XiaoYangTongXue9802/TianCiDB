@@ -86,3 +86,6 @@
 {"task_id":"poem:5454","source_id":5454,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
 {"task_id":"poem:5602","source_id":5602,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
 {"task_id":"poem:5705","source_id":5705,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:5869","source_id":5869,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
+{"task_id":"poem:5905","source_id":5905,"reason":"ValueError: evidence_claims_source_but_empty:notes","detail":"kind=content; attempts=3"}
+{"task_id":"poem:5945","source_id":5945,"reason":"Fail: translation 行数 6 != 原文非空行数 5","detail":"kind=content; attempts=3"}
