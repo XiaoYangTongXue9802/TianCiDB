@@ -12,3 +12,4 @@ node_modules/
 tmp/
 .DS_Store
 Thumbs.db
+output/poems/supervisor.out
