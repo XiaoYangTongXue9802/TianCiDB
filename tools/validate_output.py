@@ -21,6 +21,7 @@ Exit code: 0 all valid; 1 schema failures; 2 file/format problems.
 import argparse
 import gzip
 import json
+import os
 import sys
 
 AUTHOR_KEYS = [
@@ -34,6 +35,8 @@ POEM_KEYS = [
     "translation", "notes", "appreciation", "famous_lines", "difficulty",
     "rare_chars", "allusions", "creation", "word_tune", "confidence",
 ]
+# v3.1：imagery_free（B 项）是可选的自由意象，老记录没有该键也照样合法
+POEM_KEYS_OPTIONAL = ["imagery_free"]
 POEM_CONF = [
     "themes", "seasons", "festivals", "emotions", "translation", "notes",
     "appreciation", "famous_lines", "difficulty", "rare_chars", "allusions",
@@ -51,21 +54,16 @@ THEMES = {"山水田园", "边塞", "送别", "思乡", "友情", "爱情", "闺
 SEASONS = {"春", "夏", "秋", "冬"}
 FESTIVALS = {"元宵", "寒食", "清明", "端午", "七夕", "中秋", "重阳", "除夕", "上巳"}
 EMOTIONS = {"豪放", "婉约", "哀愁", "闲适", "旷达", "愤懑", "思慕", "孤寂", "喜悦", "悲慨"}
-# v2 扩充：鱼/蝶/燕/笛/桥/亭 等 39 个高频意象此前落在词表外，直接把整条判废。
-IMAGERY = {"月", "风", "雨", "雪", "花", "草", "柳", "梅", "兰", "竹", "菊", "荷",
-           "桃", "杏", "雁", "莺", "鸟", "蝉", "猿", "山", "水", "江", "河", "湖",
-           "海", "云", "烟", "酒", "舟", "楼", "关", "塞", "灯", "钟", "日", "星",
-           # 草木
-           "松", "枫", "苔", "蓬", "萍", "桂", "桐",
-           # 走兽飞禽虫鱼
-           "鱼", "蝶", "燕", "鸦", "鹤", "马",
-           # 器物
-           "笛", "琴", "剑", "烛", "帘", "窗", "扇", "杯", "棹", "箫", "砧",
-           # 建筑与地貌
-           "桥", "亭", "阁", "台", "城", "门", "岸", "洲", "渡", "陌", "径",
-           "浦", "村", "寺",
-           # 天象与水生
-           "露", "霜", "霞", "雾", "潮", "泉", "溪"}
+# 单一事实源是 spec/vocab.json；spec 缺失时退回内置表，避免校验器因文件缺失停摆。
+try:
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "spec", "vocab.json"), encoding="utf-8") as _fh:
+        IMAGERY = set(json.load(_fh)["imagery"])
+except Exception:  # pragma: no cover
+    IMAGERY = {"月", "风", "雨", "雪", "花", "草", "柳", "梅", "兰", "竹", "菊", "荷",
+               "桃", "杏", "雁", "莺", "鸟", "蝉", "猿", "山", "水", "江", "河", "湖",
+               "海", "云", "烟", "酒", "舟", "楼", "关", "塞", "灯", "钟", "日", "星"}
+IMAGERY_FREE_MAX, IMAGERY_FREE_LEN = 6, 4
 NOTE_TYPES = {"词", "人名", "地名", "制度", "名物"}
 CONTENT_KINDS = {"诗", "词", "曲", "赋", "文", "经典", "蒙学", "其他"}
 BASES = {"编年考证", "学界共识", "合理推断", "不可考", "无"}
@@ -177,9 +175,10 @@ def validate_author_output(out, ctx=None):
 def validate_poem_output(out, src=None):
     if not isinstance(out, dict):
         raise Fail("output 必须是对象")
-    if set(out) != set(POEM_KEYS):
-        raise Fail(f"output 键不符 多余={sorted(set(out) - set(POEM_KEYS))} "
-                   f"缺少={sorted(set(POEM_KEYS) - set(out))}")
+    extra = set(out) - set(POEM_KEYS) - set(POEM_KEYS_OPTIONAL)
+    missing = set(POEM_KEYS) - set(out)
+    if extra or missing:
+        raise Fail(f"output 键不符 多余={sorted(extra)} 缺少={sorted(missing)}")
     if out["content_kind"] not in CONTENT_KINDS:
         raise Fail(f"content_kind 非法: {out['content_kind']!r}")
     for field, vocab, limit in (("themes", THEMES, 4), ("seasons", SEASONS, 2),
@@ -188,6 +187,17 @@ def validate_poem_output(out, src=None):
         _str_list(out[field], limit, 10, field)
         if set(out[field]) - vocab:
             raise Fail(f"{field} 含词表外取值: {sorted(set(out[field]) - vocab)}")
+    free = out.get("imagery_free")
+    if free is not None:
+        _str_list(free, IMAGERY_FREE_MAX, IMAGERY_FREE_LEN, "imagery_free")
+        dup = set(free) & set(out["imagery"])
+        if dup:
+            raise Fail(f"imagery_free 与 imagery 重复: {sorted(dup)}")
+        if src is not None:
+            body = "".join(src) if isinstance(src, list) else str(src)
+            outside = [w for w in free if w not in body]
+            if outside:
+                raise Fail(f"imagery_free 含原文外取值: {outside}")
     if not isinstance(out["translation"], list) or not out["translation"]:
         raise Fail("translation 必须是非空数组")
     for x in out["translation"]:

@@ -34,6 +34,8 @@
 - **子串不符**：`notes[].term`、`famous_lines[].text`、`allusions[].text`、`rare_chars[].char` 无法在原文精确匹配时，直接省略该项；数组允许为空，不因此判整条失败。
 - **非诗文本**：`difficulty` 仍填 1–5（建议 1），`confidence.difficulty=0.0`，`game_eligible=false`；不新增 `null` 或“不可判”枚举。
 - **受控词表**：`themes`、`emotions`、`imagery` 等允许空数组，不因无法归类而硬填。
+- **意象分 A/B 两栏（v4）**：`imagery` 受控对表（用于筛选/统计），`imagery_free` 是自由栏，
+  不受词表约束，但每项必须 1–4 字且是原文连续子串——表外不等于可编造。
 
 ### 0.2 源数据交付（v1.2）
 
@@ -463,7 +465,7 @@ cloud_delivery/
 
 ### 5.4 诗作 `output`
 
-诗作对象必须包含以下 16 个键：
+诗作对象必须包含以下 16 个必备键，另有一个可选键 `imagery_free`（自由意象，老记录可缺省）：
 
 ```json
 {
@@ -703,7 +705,8 @@ birth, death, birth_place, aliases, gender, roles, style_tags, cliques, timeline
 | `seasons` | string[] | 0–2 个；只能取 `春`、`夏`、`秋`、`冬` |
 | `festivals` | string[] | 0–2 个；只能取 9 个节令词 |
 | `emotions` | string[] | 0–3 个；只能取 10 个情感词 |
-| `imagery` | string[] | 0–6 个；只能取 36 个意象词 |
+| `imagery` | string[] | 0–6 个；A 栏，受控，只能取 `spec/vocab.json` 里的 102 个意象词 |
+| `imagery_free` | string[] | 可选；0–6 个；B 栏，**不受词表约束**，但每项 1–4 字且必须是原文连续子串，不得与 `imagery` 重复 |
 | `translation` | string[] | 与原文逐行对应；非空条数等于原文非空行数；忠实、通顺、不扩写剧情 |
 | `notes` | object[] | 0–5 条；每条 `{term, type, gloss}`；`term` ≤12 字且是原文子串；`type` 取 5 类；`gloss` ≤40 字 |
 | `appreciation` | string | 1–200 字；2–4 句；讲主旨、手法、背景；不能只复述译文 |
@@ -780,12 +783,24 @@ famous_lines, difficulty, rare_chars, allusions, imagery, creation
 豪放、婉约、哀愁、闲适、旷达、愤懑、思慕、孤寂、喜悦、悲慨
 ```
 
-**意象 `imagery`（最多 6 个）**
+**意象 `imagery`（A 栏，最多 6 个，受控）**
+
+词表单一事实源在 `spec/vocab.json` 的 `imagery`（102 项），摘录：
 
 ```text
-月、风、雨、雪、花、草、柳、梅、兰、竹、菊、荷、桃、杏、雁、莺、鸟、
-蝉、猿、山、水、江、河、湖、海、云、烟、酒、舟、楼、关、塞、灯、钟、日、星
+月、风、雨、雪、花、草、柳、梅、兰、竹、菊、荷、桃、杏、雁、莺、鸟、蝉、猿、
+山、水、江、河、湖、海、云、烟、酒、舟、楼、关、塞、灯、钟、日、星、松、枫、
+苔、蓬、萍、桂、桐、鱼、蝶、燕、鸦、鹤、马、笛、琴、剑、烛、帘、窗、扇、杯、
+棹、箫、砧、桥、亭、阁、台、城、门、岸、洲、渡、陌、径、浦、村、寺、露、霜、
+霞、雾、潮、泉、溪、莲、鸥、镜、菱、蓼、荻、芦、鸿、鹭、鹂、鹃、钗、簪、钿、
+帕、衾、枕、簟、席、炉、鼎
 ```
+
+**意象 `imagery_free`（B 栏，最多 6 个，自由）**
+
+不在上表里的原文意象放这里，例如「玉阶」「珠帘」「画檐」这类。硬约束只有三条：
+每项 1–4 字、必须是原文连续子串、不得与 `imagery` 重复。没有就留空数组或省略该键。
+同一自由意象在语料里反复出现时，由人工晋升进 `spec/vocab.json`。
 
 **身份 `roles`（最多 3 个）**
 
@@ -1259,6 +1274,7 @@ famous_lines, difficulty, rare_chars, allusions, imagery, creation
     "festivals": { "type": "array", "items": { "type": "string" } },
     "emotions": { "type": "array", "items": { "type": "string" } },
     "imagery": { "type": "array", "items": { "type": "string" } },
+    "imagery_free": { "type": "array", "items": { "type": "string" } },
     "translation": { "type": "array", "items": { "type": "string" } },
     "notes": {
       "type": "array",

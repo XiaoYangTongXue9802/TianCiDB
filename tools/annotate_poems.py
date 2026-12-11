@@ -31,8 +31,8 @@ from annotate_authors import (  # noqa: E402
 )
 
 BATCH_SIZE = int(os.environ.get("TC_POEM_BATCH_SIZE", "500"))
-PROMPT_VERSION = "poem-v3"  # v1=000030-000045；v2 修 notes 证据与 evidence basis 矛盾；
-# v3 扩意象词表、translation 按数组元素计行、重试提示带逐行原文、失败审计日志
+PROMPT_VERSION = "poem-v4"  # v1=000030-000045；v2 修 notes 证据与 evidence basis 矛盾；
+# v3 按数组元素计行+逐行原文提示+失败审计；v4 拆 A/B 意象（imagery_free 不受词表约束）
 MAX_LINES = int(os.environ.get("TC_POEM_MAX_LINES", "40"))
 N_NOTES, N_FAMOUS, N_ALLUSIONS, N_RARE = 12, 5, 5, 8
 REQUEST_TIMEOUT = int(os.environ.get("TC_POEM_TIMEOUT", "90"))
@@ -45,9 +45,10 @@ SYSTEM = f"""你是古籍诗词数据标注员，为「天赐诗游」项目补�
 输出格式（键必须恰好是两个）：
 {{"output": {{...}}, "evidence": {{...}}}}
 
-output 必须恰好包含 16 个键：
-content_kind, themes, seasons, festivals, emotions, imagery, translation, notes,
-appreciation, famous_lines, difficulty, rare_chars, allusions, creation, word_tune, confidence
+output 必须包含 16 个必备键 + 1 个可选键 imagery_free：
+content_kind, themes, seasons, festivals, emotions, imagery, [imagery_free], translation,
+notes, appreciation, famous_lines, difficulty, rare_chars, allusions, creation, word_tune,
+confidence
 
 字段规则：
 - content_kind：只能取 {VOCAB(V.CONTENT_KINDS)}。按原文实际文体判断；赋、文、蒙学韵文、
@@ -56,8 +57,11 @@ appreciation, famous_lines, difficulty, rare_chars, allusions, creation, word_tu
 - seasons：0–2 项，只能取 {VOCAB(V.SEASONS)}；原文没有季节线索就留空数组。
 - festivals：0–2 项，只能取 {VOCAB(V.FESTIVALS)}；没有就留空。
 - emotions：0–3 项，只能取 {VOCAB(V.EMOTIONS)}。
-- imagery：0–6 项，只能取 {VOCAB(V.IMAGERY)}，只列原文确实出现的意象字词。
-  超过 6 项就只留原文里最突出的 6 个；词表外的字（如"鱼"没有就写"鱼"以外的同类）宁可不写。
+- imagery（A 项，受控）：0–6 项，只能取 {VOCAB(V.IMAGERY)}，只列原文确实出现的意象字词。
+  先把能对上表的意象放这里；超过 6 项只留最突出的 6 个。
+- imagery_free（B 项，**不受词表约束**）：0–6 项，放 imagery 装不下的原文意象（表外的花木、
+  禽鸟、器物、天象等），每项 **1–4 字**、**必须是原文连续子串**、**不得与 imagery 重复**；
+  表外不等于可编造，原文没有的字不许写。没有就写 [] 或省略该键。
 - translation：**逐行译文**，必须与原文非空行**一一对应、条数完全相同**：原文有几个非空行
   就输出几条，顺序一致，不得合并、不得拆分、不得增删；每行一条现代汉语白话译文，
   非诗文本也照原文行切分。译文只解释字面意思，不加赏析。
@@ -120,7 +124,7 @@ confidence 不超过 0.7。type 只能取 web / book / database / source_text / 
 5. 数组项数、字数上限是硬校验，超一项/超一字都会整条作废。"""
 
 FEWSHOT = """示例（结构参考，不要照抄内容）：
-{"output":{"content_kind":"诗","themes":["思乡"],"seasons":["秋"],"festivals":[],"emotions":["孤寂"],"imagery":["月","雁"],"translation":["床前明月光","疑是地上霜"],"notes":[{"term":"疑是","type":"词","gloss":"好像是"}],"appreciation":"以月光起笔，用霜的错觉写秋夜清冷，再由静景转入动作，把思乡落到举头低头之间，语言浅白而余味悠长。","famous_lines":[{"text":"举头望明月","meaning":"抬头见月，乡思顿起"}],"difficulty":1,"rare_chars":[],"allusions":[],"creation":{"year":null,"year_label":null,"place":null,"place_present":null,"occasion":null,"basis":"不可考","confidence":0},"word_tune":null,"confidence":{"themes":0.7,"seasons":0.6,"festivals":0.0,"emotions":0.6,"translation":0.9,"notes":0.6,"appreciation":0.8,"famous_lines":0.9,"difficulty":0.8,"rare_chars":0.0,"allusions":0.0,"imagery":0.8,"creation":0}},"evidence":{"content_kind":[{"field":"/content_kind","claim":"五言绝句，四句二十字，偶句押韵","basis":"原文","confidence":0.9,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"themes":[{"field":"/themes","claim":"由望月思乡落到故乡之思","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"imagery":[{"field":"/imagery","claim":"原文实写月光与疑霜","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"translation":[{"field":"/translation","claim":"逐行对译，四句对应四条","basis":"原文","confidence":0.9,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"notes":[{"field":"/notes/0/gloss","claim":"「疑是」为「好像是」之意","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"famous_lines":[{"field":"/famous_lines/0","claim":"举头望明月为历代选本必收名句","basis":"学界共识","confidence":0.6,"sources":[{"type":"book","ref":"《唐诗三百首》"}]}],"creation":[{"field":"/creation","claim":"作者行迹无确证系年","basis":"不可考","confidence":0,"sources":[]}]}}"""
+{"output":{"content_kind":"诗","themes":["思乡"],"seasons":["秋"],"festivals":[],"emotions":["孤寂"],"imagery":["月","雁"],"imagery_free":["月光"],"translation":["床前明月光","疑是地上霜"],"notes":[{"term":"疑是","type":"词","gloss":"好像是"}],"appreciation":"以月光起笔，用霜的错觉写秋夜清冷，再由静景转入动作，把思乡落到举头低头之间，语言浅白而余味悠长。","famous_lines":[{"text":"举头望明月","meaning":"抬头见月，乡思顿起"}],"difficulty":1,"rare_chars":[],"allusions":[],"creation":{"year":null,"year_label":null,"place":null,"place_present":null,"occasion":null,"basis":"不可考","confidence":0},"word_tune":null,"confidence":{"themes":0.7,"seasons":0.6,"festivals":0.0,"emotions":0.6,"translation":0.9,"notes":0.6,"appreciation":0.8,"famous_lines":0.9,"difficulty":0.8,"rare_chars":0.0,"allusions":0.0,"imagery":0.8,"creation":0}},"evidence":{"content_kind":[{"field":"/content_kind","claim":"五言绝句，四句二十字，偶句押韵","basis":"原文","confidence":0.9,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"themes":[{"field":"/themes","claim":"由望月思乡落到故乡之思","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"imagery":[{"field":"/imagery","claim":"原文实写月光与疑霜","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"translation":[{"field":"/translation","claim":"逐行对译，四句对应四条","basis":"原文","confidence":0.9,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"notes":[{"field":"/notes/0/gloss","claim":"「疑是」为「好像是」之意","basis":"原文","confidence":0.8,"sources":[{"type":"source_text","ref":"poems_zh_hans.id=1"}]}],"famous_lines":[{"field":"/famous_lines/0","claim":"举头望明月为历代选本必收名句","basis":"学界共识","confidence":0.6,"sources":[{"type":"book","ref":"《唐诗三百首》"}]}],"creation":[{"field":"/creation","claim":"作者行迹无确证系年","basis":"不可考","confidence":0,"sources":[]}]}}"""
 
 
 def load_poems(path):
@@ -198,7 +202,7 @@ def build_user_prompt(rec, intro):
     return (f"诗作输入：\n{json.dumps(payload, ensure_ascii=False)}\n\n"
             f"原文共 {len(src)} 个非空行，translation 必须正好 {len(src)} 条且逐行对应。\n\n"
             f"{FEWSHOT}\n\n"
-            "请输出该诗作的 JSON（严格按上述 16 个键，只输出 JSON）。")
+            "请输出该诗作的 JSON（严格按上述 16 个必备键 + 可选 imagery_free，只输出 JSON）。")
 
 
 EVIDENCE_STRICT = os.environ.get("TC_POEM_EVIDENCE_STRICT", "1") == "1"
@@ -260,6 +264,10 @@ def _hint_for(reason, rec=None):
         return ("上一次某条 evidence 的 basis 取值非法。evidence 的 basis 只有五个值："
                 "原文/史料/学界共识/合理推断/不可考；不要写 creation.basis 里的 编年考证 或 无。"
                 "给 /creation 那条用 史料 或 学界共识。只输出完整 JSON。")
+    if "imagery_free" in r:
+        return ("上一次 imagery_free 不合格：它不受词表约束，但每项必须 1–4 字、是**原文连续子串**、"
+                "不能与 imagery 重复、最多 6 项。原文里没有的字不要写，宁可留空数组。"
+                "只输出完整 JSON。")
     if "imagery" in r:
         return ("上一次 imagery 不合格：只能取词表内的单词（每项 1 个字/词），最多 6 项。"
                 "超了就把最次要的删掉只留 6 个；词表外的意象宁可不写，不要写表外字。"
