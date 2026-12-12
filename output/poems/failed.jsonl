@@ -10,3 +10,6 @@
 {"task_id":"poem:12432","source_id":12432,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:12455","source_id":12455,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:12459","source_id":12459,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:13226","source_id":13226,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:13281","source_id":13281,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:13351","source_id":13351,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
