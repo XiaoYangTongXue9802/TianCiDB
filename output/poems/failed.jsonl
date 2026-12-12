@@ -31,3 +31,6 @@
 {"task_id":"poem:13906","source_id":13906,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:14117","source_id":14117,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:15214","source_id":15214,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:15561","source_id":15561,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:15584","source_id":15584,"reason":"Fail: notes.term 不是原文子串: 官柳","detail":"kind=content; attempts=3"}
+{"task_id":"poem:15606","source_id":15606,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
