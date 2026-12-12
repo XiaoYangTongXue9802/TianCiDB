@@ -2,12 +2,12 @@
   "model": "deepseek-v4.1-flash",
   "source_release": "source-v1",
   "extraction_manifest": "input/manifest.json",
-  "last_batch": 70,
+  "last_batch": 71,
   "completed_task_ids": 13577,
   "next_author_id": null,
-  "next_poem_id": 16319,
-  "updated_at": "2026-12-12T18:25:45+08:00",
+  "next_poem_id": 16819,
+  "updated_at": "2026-12-12T19:24:21+08:00",
   "author_order": "poem_count_desc_id",
   "next_author_rank": 13577,
-  "next_poem_rank": 16301
+  "next_poem_rank": 16801
 }
