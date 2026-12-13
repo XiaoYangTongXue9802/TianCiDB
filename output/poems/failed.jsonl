@@ -42,3 +42,4 @@
 {"task_id":"poem:27702","source_id":27702,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
 {"task_id":"poem:29077","source_id":29077,"reason":"Fail: notes.term 不是原文子串: 宋之悌","detail":"kind=content; attempts=3"}
 {"task_id":"poem:32076","source_id":32076,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:34208","source_id":34208,"reason":"Fail: notes.term 不是原文子串: 北固","detail":"kind=content; attempts=3"}
