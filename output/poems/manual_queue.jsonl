@@ -93,3 +93,6 @@
 {"task_id":"poem:38261","source_id":38261,"line_count":100,"reason":"long_text_needs_manual"}
 {"task_id":"poem:38287","source_id":38287,"line_count":62,"reason":"long_text_needs_manual"}
 {"task_id":"poem:38419","source_id":38419,"line_count":80,"reason":"long_text_needs_manual"}
+{"task_id":"poem:38687","source_id":38687,"line_count":50,"reason":"long_text_needs_manual"}
+{"task_id":"poem:38724","source_id":38724,"line_count":74,"reason":"long_text_needs_manual"}
+{"task_id":"poem:39156","source_id":39156,"line_count":42,"reason":"long_text_needs_manual"}
