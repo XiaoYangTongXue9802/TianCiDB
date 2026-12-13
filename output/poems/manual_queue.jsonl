@@ -65,3 +65,5 @@
 {"task_id":"poem:31389","source_id":31389,"line_count":44,"reason":"long_text_needs_manual"}
 {"task_id":"poem:31504","source_id":31504,"line_count":80,"reason":"long_text_needs_manual"}
 {"task_id":"poem:31544","source_id":31544,"line_count":50,"reason":"long_text_needs_manual"}
+{"task_id":"poem:31886","source_id":31886,"line_count":100,"reason":"long_text_needs_manual"}
+{"task_id":"poem:32046","source_id":32046,"line_count":42,"reason":"long_text_needs_manual"}
