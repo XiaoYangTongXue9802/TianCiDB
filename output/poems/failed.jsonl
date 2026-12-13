@@ -43,3 +43,7 @@
 {"task_id":"poem:29077","source_id":29077,"reason":"Fail: notes.term 不是原文子串: 宋之悌","detail":"kind=content; attempts=3"}
 {"task_id":"poem:32076","source_id":32076,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:34208","source_id":34208,"reason":"Fail: notes.term 不是原文子串: 北固","detail":"kind=content; attempts=3"}
+{"task_id":"poem:34815","source_id":34815,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
+{"task_id":"poem:35027","source_id":35027,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:35075","source_id":35075,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:35122","source_id":35122,"reason":"JSONDecodeError: Expecting ',' delimiter: line 1 column 359 (char 358)","detail":"kind=content; attempts=3"}
