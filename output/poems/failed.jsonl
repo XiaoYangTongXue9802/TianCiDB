@@ -38,3 +38,4 @@
 {"task_id":"poem:17165","source_id":17165,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
 {"task_id":"poem:21910","source_id":21910,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
 {"task_id":"poem:24095","source_id":24095,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:26341","source_id":26341,"reason":"Fail: imagery 含词表外取值: ['池']","detail":"kind=content; attempts=3"}
