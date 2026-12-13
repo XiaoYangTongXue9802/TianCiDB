@@ -47,3 +47,4 @@
 {"task_id":"poem:35027","source_id":35027,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
 {"task_id":"poem:35075","source_id":35075,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
 {"task_id":"poem:35122","source_id":35122,"reason":"JSONDecodeError: Expecting ',' delimiter: line 1 column 359 (char 358)","detail":"kind=content; attempts=3"}
+{"task_id":"poem:35702","source_id":35702,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
