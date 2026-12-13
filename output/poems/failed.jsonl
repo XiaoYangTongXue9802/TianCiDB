@@ -64,3 +64,4 @@
 {"task_id":"poem:37691","source_id":37691,"reason":"Fail: notes.term 不是原文子串: 摄事","detail":"kind=content; attempts=3"}
 {"task_id":"poem:37795","source_id":37795,"reason":"JSONDecodeError: Expecting ',' delimiter: line 1 column 3498 (char 3497)","detail":"kind=content; attempts=3"}
 {"task_id":"poem:38149","source_id":38149,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:40956","source_id":40956,"reason":"Fail: notes.term 不是原文子串: 写真","detail":"kind=content; attempts=3"}
