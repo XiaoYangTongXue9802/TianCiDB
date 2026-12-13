@@ -48,3 +48,8 @@
 {"task_id":"poem:35075","source_id":35075,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
 {"task_id":"poem:35122","source_id":35122,"reason":"JSONDecodeError: Expecting ',' delimiter: line 1 column 359 (char 358)","detail":"kind=content; attempts=3"}
 {"task_id":"poem:35702","source_id":35702,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
+{"task_id":"poem:36895","source_id":36895,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:36917","source_id":36917,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:36928","source_id":36928,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:36965","source_id":36965,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:37145","source_id":37145,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
