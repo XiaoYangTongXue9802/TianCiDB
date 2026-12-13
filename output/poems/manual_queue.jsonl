@@ -70,3 +70,5 @@
 {"task_id":"poem:32605","source_id":32605,"line_count":200,"reason":"long_text_needs_manual"}
 {"task_id":"poem:34775","source_id":34775,"line_count":50,"reason":"long_text_needs_manual"}
 {"task_id":"poem:35949","source_id":35949,"line_count":52,"reason":"long_text_needs_manual"}
+{"task_id":"poem:36183","source_id":36183,"line_count":204,"reason":"long_text_needs_manual"}
+{"task_id":"poem:36538","source_id":36538,"line_count":76,"reason":"long_text_needs_manual"}
