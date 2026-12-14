@@ -76,3 +76,4 @@
 {"task_id":"poem:60879","source_id":60879,"reason":"Fail: imagery 含词表外取值: ['池']","detail":"kind=content; attempts=3"}
 {"task_id":"poem:61174","source_id":61174,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
 {"task_id":"poem:62680","source_id":62680,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
+{"task_id":"poem:65466","source_id":65466,"reason":"Fail: notes.term 不是原文子串: 卷阿","detail":"kind=content; attempts=3"}
