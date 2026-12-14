@@ -174,3 +174,5 @@
 {"task_id":"poem:52049","source_id":52049,"line_count":44,"reason":"long_text_needs_manual"}
 {"task_id":"poem:52180","source_id":52180,"line_count":100,"reason":"long_text_needs_manual"}
 {"task_id":"poem:52351","source_id":52351,"line_count":60,"reason":"long_text_needs_manual"}
+{"task_id":"poem:53023","source_id":53023,"line_count":196,"reason":"long_text_needs_manual"}
+{"task_id":"poem:53027","source_id":53027,"line_count":66,"reason":"long_text_needs_manual"}
