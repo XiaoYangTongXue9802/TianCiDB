@@ -77,3 +77,10 @@
 {"task_id":"poem:61174","source_id":61174,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
 {"task_id":"poem:62680","source_id":62680,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
 {"task_id":"poem:65466","source_id":65466,"reason":"Fail: notes.term 不是原文子串: 卷阿","detail":"kind=content; attempts=3"}
+{"task_id":"poem:66121","source_id":66121,"reason":"Fail: notes.term 不是原文子串: 脉脉","detail":"kind=content; attempts=3"}
+{"task_id":"poem:66126","source_id":66126,"reason":"Fail: notes.term 不是原文子串: 六幺遍","detail":"kind=content; attempts=3"}
+{"task_id":"poem:66171","source_id":66171,"reason":"Fail: imagery_free 含原文外取值: ['帏屏', '丹青']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:66191","source_id":66191,"reason":"Fail: imagery_free 含原文外取值: ['愁肠', '长夜']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:66204","source_id":66204,"reason":"Fail: imagery_free 含原文外取值: ['落花', '车尘', '蚁穴', '蜂衙']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:66334","source_id":66334,"reason":"Fail: imagery_free 含原文外取值: ['楚岫']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:66469","source_id":66469,"reason":"Fail: imagery_free 含原文外取值: ['六花']","detail":"kind=content; attempts=3"}
