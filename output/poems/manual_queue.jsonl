@@ -203,3 +203,6 @@
 {"task_id":"poem:60229","source_id":60229,"line_count":50,"reason":"long_text_needs_manual"}
 {"task_id":"poem:60238","source_id":60238,"line_count":42,"reason":"long_text_needs_manual"}
 {"task_id":"poem:60239","source_id":60239,"line_count":86,"reason":"long_text_needs_manual"}
+{"task_id":"poem:60527","source_id":60527,"line_count":314,"reason":"long_text_needs_manual"}
+{"task_id":"poem:60862","source_id":60862,"line_count":1281,"reason":"long_text_needs_manual"}
+{"task_id":"poem:60865","source_id":60865,"line_count":210,"reason":"long_text_needs_manual"}
