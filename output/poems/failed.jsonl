@@ -70,3 +70,5 @@
 {"task_id":"poem:48848","source_id":48848,"reason":"Fail: notes.term 不是原文子串: 从叔","detail":"kind=content; attempts=3"}
 {"task_id":"poem:56340","source_id":56340,"reason":"Fail: notes.term 不是原文子串: 新正","detail":"kind=content; attempts=3"}
 {"task_id":"poem:57052","source_id":57052,"reason":"Fail: notes.term 不是原文子串: 温陵","detail":"kind=content; attempts=3"}
+{"task_id":"poem:58574","source_id":58574,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:58663","source_id":58663,"reason":"Fail: imagery 含词表外取值: ['池']","detail":"kind=content; attempts=3"}
