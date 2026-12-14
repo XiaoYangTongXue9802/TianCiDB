@@ -67,3 +67,4 @@
 {"task_id":"poem:40956","source_id":40956,"reason":"Fail: notes.term 不是原文子串: 写真","detail":"kind=content; attempts=3"}
 {"task_id":"poem:47014","source_id":47014,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
 {"task_id":"poem:47655","source_id":47655,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:48848","source_id":48848,"reason":"Fail: notes.term 不是原文子串: 从叔","detail":"kind=content; attempts=3"}
