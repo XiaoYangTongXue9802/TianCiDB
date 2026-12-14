@@ -88,3 +88,7 @@
 {"task_id":"poem:66490","source_id":66490,"reason":"Fail: notes.term 不是原文子串: 子规","detail":"kind=content; attempts=3"}
 {"task_id":"poem:66782","source_id":66782,"reason":"Fail: imagery_free 含原文外取值: ['斗柄', '碧天', '漏水']","detail":"kind=content; attempts=3"}
 {"task_id":"poem:66786","source_id":66786,"reason":"Fail: imagery_free 含原文外取值: ['秋千', '牡丹', '春光', '笔尖', '线脚', '双飞']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:67037","source_id":67037,"reason":"Fail: imagery_free 含原文外取值: ['萍', '烛', '波涛']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:67076","source_id":67076,"reason":"Fail: imagery_free 含原文外取值: ['寒蛩', '户牖']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:67258","source_id":67258,"reason":"Fail: imagery_free 含原文外取值: ['战鞍', '离愁']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:67286","source_id":67286,"reason":"Fail: imagery_free 含原文外取值: ['黄篆', '翠屏']","detail":"kind=content; attempts=3"}

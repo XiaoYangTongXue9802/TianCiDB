@@ -251,3 +251,6 @@
 {"task_id":"poem:65472","source_id":65472,"line_count":44,"reason":"long_text_needs_manual"}
 {"task_id":"poem:65514","source_id":65514,"line_count":59,"reason":"long_text_needs_manual"}
 {"task_id":"poem:66443","source_id":66443,"line_count":44,"reason":"long_text_needs_manual"}
+{"task_id":"poem:67080","source_id":67080,"line_count":53,"reason":"long_text_needs_manual"}
+{"task_id":"poem:67251","source_id":67251,"line_count":50,"reason":"long_text_needs_manual"}
+{"task_id":"poem:67265","source_id":67265,"line_count":90,"reason":"long_text_needs_manual"}
