@@ -3,7 +3,7 @@
   "branch": "model/deepseek-v4.1-flash",
   "spec": "cloud-brief-v1.2",
   "created_at": "2026-12-09T00:20:45+08:00",
-  "updated_at": "2026-12-15T18:45:00+08:00",
+  "updated_at": "2026-12-15T19:00:00+08:00",
   "source": {
     "release": "source-v1",
     "poetry_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
@@ -7084,9 +7084,10 @@
           "from": "志诚心看谁去败",
           "to": "志诚心看谁先败",
           "witnesses": [
-            "zh.wikisource.org 醉春風 (荊幹臣) oldid=336038"
+            "zh.wikisource.org 醉春風 (荊幹臣) oldid=336038",
+            "用户核对后提供的套曲全文"
           ],
-          "tier": "single_witness",
+          "tier": "two_witnesses",
           "verified": true
         },
         {
@@ -7095,14 +7096,15 @@
           "from": "纵不是你忄总开罗叩",
           "to": null,
           "decision": "keep",
-          "reason": "五个线上来源此处均为缺字「□」，无真字可补；且诸本多「你是昨」三字，属版本差异",
+          "reason": "五个线上来源此处均为缺字「□」，无真字可补；且诸本多「你是昨」三字，属版本差异；用户已确认按库里「忄总」保留，待考查李春祥《曾瑞散曲集校注》",
           "tier": "five_witnesses_missing_glyph",
           "verified": true,
-          "applied": false
+          "applied": false,
+          "decision_note": "用户 2026-12-15 确认保留 忄总"
         }
       ],
-      "applied_at": "2026-12-15T17:05:00+08:00",
-      "corrections_file_sha256": "bd5de391f8f4e541580b203dfc5add939fbd35558600d942e2ed82e05054bb91",
+      "applied_at": "2026-12-15T19:00:00+08:00",
+      "corrections_file_sha256": "71abb9bd113cbba31171e9d89beeb6dc6928d841fdbd690ef130eec752bf085f",
       "revalidated": {
         "batch": "000177",
         "before": "1 schema_fail (poem:66121 imagery_free 玉萧)",
