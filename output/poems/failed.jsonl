@@ -62,3 +62,5 @@
 {"task_id":"poem:72228","source_id":72228,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:72354","source_id":72354,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:72696","source_id":72696,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:73193","source_id":73193,"reason":"Fail: rare_chars.char 不在原文: 椹","detail":"kind=content; attempts=3"}
+{"task_id":"poem:73200","source_id":73200,"reason":"Fail: allusions.text 不是原文子串: 蔡顺","detail":"kind=content; attempts=3"}
