@@ -197,10 +197,11 @@ WPF 本地 `author_bios.json` 内置了约 11,239 条作者小传，来源是项
 - 所有必填键必须存在，不能靠“程序端补默认值”；
 - 枚举值只能取受控词表；
 - 作者 `intro` 不超过 150 字；
-- 诗作 `translation` 的非空条数必须等于原文非空行数；
+- 诗作 `translation` 的非空条数必须等于原文非空行数，且每条都不能是空字符串；
+- **元曲的原文会先还原**：数据源把「曲牌・正文前段」写进 `title`，标注时把「・」之后的正文段按句末标点还原到 `content` 行首再送模型，`stable_key`/`content_hash` 不变；
 - `appreciation` 不超过 200 字；
 - `difficulty` 在 1–5；
-- 名句、注释词、典故文本必须是原文的子串；
+- 名句、典故文本必须是正文的子串；注释词 `notes[].term` 允许落在标题上；
 - 生僻字必须出现在原文中；
 - `creation` 的年份、地点、依据、置信度不能互相矛盾。
 
@@ -705,10 +706,10 @@ birth, death, birth_place, aliases, gender, roles, style_tags, cliques, timeline
 | `seasons` | string[] | 0–2 个；只能取 `春`、`夏`、`秋`、`冬` |
 | `festivals` | string[] | 0–2 个；只能取 9 个节令词 |
 | `emotions` | string[] | 0–3 个；只能取 10 个情感词 |
-| `imagery` | string[] | 0–6 个；A 栏，受控，只能取 `spec/vocab.json` 里的 102 个意象词 |
+| `imagery` | string[] | 0–6 个；A 栏，受控，只能取 `spec/vocab.json` 里的 103 个意象词 |
 | `imagery_free` | string[] | 可选；0–6 个；B 栏，**不受词表约束**，但每项 1–4 字且必须是原文连续子串，不得与 `imagery` 重复 |
-| `translation` | string[] | 与原文逐行对应；非空条数等于原文非空行数；忠实、通顺、不扩写剧情 |
-| `notes` | object[] | 0–5 条；每条 `{term, type, gloss}`；`term` ≤12 字且是原文子串；`type` 取 5 类；`gloss` ≤40 字 |
+| `translation` | string[] | 与原文逐行对应；非空条数等于原文非空行数；**每条都必须非空**（虚词也要给直译）；忠实、通顺、不扩写剧情 |
+| `notes` | object[] | 0–5 条；每条 `{term, type, gloss}`；`term` ≤12 字且是原文子串，**可取自标题**（人名、地名、篇名）；`type` 取 5 类；`gloss` ≤40 字 |
 | `appreciation` | string | 1–200 字；2–4 句；讲主旨、手法、背景；不能只复述译文 |
 | `famous_lines` | object[] | 0–2 条；每条 `{text, meaning}`；`text` 必须是原文连续子串；`meaning` ≤60 字；只收真正流传的名句 |
 | `difficulty` | integer | 1–5；1 浅显，2 常见，3 中等，4 典故多/篇幅长，5 生僻字多/理解门槛高 |
@@ -785,7 +786,7 @@ famous_lines, difficulty, rare_chars, allusions, imagery, creation
 
 **意象 `imagery`（A 栏，最多 6 个，受控）**
 
-词表单一事实源在 `spec/vocab.json` 的 `imagery`（102 项），摘录：
+词表单一事实源在 `spec/vocab.json` 的 `imagery`（103 项），摘录：
 
 ```text
 月、风、雨、雪、花、草、柳、梅、兰、竹、菊、荷、桃、杏、雁、莺、鸟、蝉、猿、
@@ -859,7 +860,7 @@ famous_lines, difficulty, rare_chars, allusions, imagery, creation
 
 ### 6.5 注释、名句、典故、生僻字
 
-- `notes[].term` 必须是原文中连续出现的词；不能自己概括；
+- `notes[].term` 必须是原文中连续出现的词，可落在标题（人名、地名、篇名）或正文行上；不能自己概括；
 - 人名、地名、制度、名物优先做注；普通常用词不注；
 - 典故不要和普通注释混在一起；有出处、有寓意、有原文对应才进 `allusions`；
 - `famous_lines[].text` 必须是原文连续子串；跨行名句可以包含换行，但不能改字；
@@ -932,7 +933,7 @@ famous_lines, difficulty, rare_chars, allusions, imagery, creation
 2. **Schema 通过**：必填键齐全；无多余键；枚举合法；类型正确。
 3. **译文对齐**：非空译文数 = 非空原文行数；数组顺序一致。
 4. **长度限制**：`intro` ≤150；`appreciation` ≤200；`notes[].term` ≤12；`notes[].gloss` ≤40；`famous_lines[].meaning` ≤60；`allusions[].note` ≤60；`rare_chars[].gloss` ≤20。
-5. **子串检查**：`notes[].term`、`famous_lines[].text`、`allusions[].text`、`rare_chars[].char` 都能在原文中找到。
+5. **子串检查**：`notes[].term` 能落在标题或正文；`famous_lines[].text`、`allusions[].text`、`rare_chars[].char` 都能在正文中找到。
 6. **年份自洽**：`birth_year < death_year`；寿命合理；`creation.year` 不早于作者出生、不晚于作者去世太多；有矛盾就改空或降置信度。
 7. **创作依据自洽**：`basis=不可考` 时相关字段为空；`basis=编年考证` 时必须有明确证据。
 8. **置信度**：未知字段 0.0；有强证据才 0.9+；推断 0.5–0.7；不要全填 1.0。

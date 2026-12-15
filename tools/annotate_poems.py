@@ -16,6 +16,7 @@ import argparse
 import gzip
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -31,8 +32,9 @@ from annotate_authors import (  # noqa: E402
 )
 
 BATCH_SIZE = int(os.environ.get("TC_POEM_BATCH_SIZE", "500"))
-PROMPT_VERSION = "poem-v4"  # v1=000030-000045；v2 修 notes 证据与 evidence basis 矛盾；
-# v3 按数组元素计行+逐行原文提示+失败审计；v4 拆 A/B 意象（imagery_free 不受词表约束）
+PROMPT_VERSION = "poem-v5"  # v1=000030-000045；v2 修 notes 证据与 evidence basis 矛盾；
+# v3 按数组元素计行+逐行原文提示+失败审计；v4 拆 A/B 意象（imagery_free 不受词表约束）；
+# v5 还原元曲 title 里的正文段（牌名・正文）+notes.term 允许取自标题+translation 空项提示
 MAX_LINES = int(os.environ.get("TC_POEM_MAX_LINES", "40"))
 N_NOTES, N_FAMOUS, N_ALLUSIONS, N_RARE = 12, 5, 5, 8
 REQUEST_TIMEOUT = int(os.environ.get("TC_POEM_TIMEOUT", "90"))
@@ -66,12 +68,15 @@ confidence
   就输出几条，顺序一致，不得合并、不得拆分、不得增删；每行一条现代汉语白话译文，
   非诗文本也照原文行切分。译文只解释字面意思，不加赏析。
   行由输入 content 数组决定：**数组一个元素就是一行**，条数必须等于元素个数，不是句数。
+  元曲的正文前段在数据源里写进了 title，「・」之后的部分已还原到 content 前几行，
+  以「原文行清单」为准；清单里有几行就译几行，**每一行都必须有非空译文**。
   词里常见「别驾公馀无个事，得将诗酒与栽培。」这样用「，」把上下两个分句并在同一元素里，
   它仍然只算**一行**，只能给一条译文；看到 5 个元素就只准输出 5 条，绝不按「，」「；」「、」
   再拆成两条，也不要把两行并成一条。
 - notes：0–{N_NOTES} 项，每项恰好 {{"term","type","gloss"}}；term 必须**逐字摘自原文**
-  （≤12 字），type 只能取 {VOCAB(V.NOTE_TYPES)}，gloss ≤40 字。只注典故、难词、人名、
-  地名、制度、名物，不注常用字词。
+  （≤12 字），可以取自标题（人名、地名、篇名，如「宋之悌」「北固」「卷阿」）或正文行，
+  其余字段仍须取自正文行；type 只能取 {VOCAB(V.NOTE_TYPES)}，gloss ≤40 字。只注典故、
+  难词、人名、地名、制度、名物，不注常用字词。
 - appreciation：80–150 字（硬上限 200 字，超过即作废），现代汉语赏析，讲清楚写了什么、
   怎么写的、好在哪里；不空话、不复述译文。
 - famous_lines：0–{N_FAMOUS} 项，每项恰好 {{"text","meaning"}}；text 必须**逐字摘自原文**
@@ -187,8 +192,11 @@ def completed_poem_ids(out_root):
     return done
 
 
+record_lines = V.record_lines  # 原文还原的唯一实现在 validate_output.record_lines
+
+
 def build_user_prompt(rec, intro):
-    src = [ln for ln in rec["content"] if ln.strip()]
+    src, restored = record_lines(rec)
     payload = {
         "id": rec["source_id"],
         "title": rec.get("title") or "",
@@ -199,8 +207,13 @@ def build_user_prompt(rec, intro):
         "content": src,
         "author_description": (rec.get("author_description") or intro or None),
     }
+    listing = "\n".join(f"{i + 1}. {ln}" for i, ln in enumerate(src))
+    restored_note = ("注意：该曲在数据源里把正文前段写进了 title，「・」之后的部分已还原为"
+                     "content 的前几行，原文以下面的行清单为准。\n" if restored else "")
     return (f"诗作输入：\n{json.dumps(payload, ensure_ascii=False)}\n\n"
-            f"原文共 {len(src)} 个非空行，translation 必须正好 {len(src)} 条且逐行对应。\n\n"
+            f"{restored_note}"
+            f"原文共 {len(src)} 个非空行，translation 必须正好 {len(src)} 条且逐行对应。\n"
+            f"原文行清单（一行一条译文，不得合并或拆分）：\n{listing}\n\n"
             f"{FEWSHOT}\n\n"
             "请输出该诗作的 JSON（严格按上述 16 个必备键 + 可选 imagery_free，只输出 JSON）。")
 
@@ -245,12 +258,21 @@ def _hint_for(reason, rec=None):
         head = ("上一次 translation 条数与原文行数不一致。行 = 输入 content 数组的一个元素，"
                 "不是句；即使一个元素里用「，」并了两句，也仍然只算一行、只给一条译文。")
         if rec is not None:
-            lines = [ln.strip() for ln in rec["content"] if ln.strip()]
+            lines, _ = record_lines(rec)
             listing = "\n".join(f"{i + 1}. {ln}" for i, ln in enumerate(lines))
             return (f"{head}原文恰好 {len(lines)} 行，translation 必须正好 {len(lines)} 条，"
                     f"按下面这个顺序一行一条：\n{listing}\n只输出完整 JSON。")
         return (head + "原文每个非空行输出恰好一条译文，顺序不变，不合并、不拆分、不增删。"
                 "只输出完整 JSON。")
+    if "translation 含空项" in r:
+        head = ("上一次 translation 里有空字符串。每一条译文都必须有内容，"
+                "哪怕原文只是虚词、语气词，也要给出对应的白话直译（可加说明性括号），"
+                "不得用 \"\" 占位、不得跳过。")
+        if rec is not None:
+            lines, _ = record_lines(rec)
+            listing = "\n".join(f"{i + 1}. {ln}" for i, ln in enumerate(lines))
+            return (f"{head}原文 {len(lines)} 行，逐行给出非空译文：\n{listing}\n只输出完整 JSON。")
+        return head + "只输出完整 JSON。"
     if "appreciation 超过 200" in r:
         return ("上一次 appreciation 超过 200 字硬上限。压到 80–150 字，"
                 "保留核心判断，不要为凑长度加空话。只输出完整 JSON。")
@@ -278,7 +300,8 @@ def _hint_for(reason, rec=None):
                 "必须各有一条。只输出完整 JSON。")
     if "不是原文子串" in r or "不在原文" in r:
         return ("notes.term / famous_lines.text / allusions.text / rare_chars.char "
-                "必须逐字摘抄输入 content 中的连续片段，不能改写、不能加标点、不能用简称。"
+                "必须逐字摘抄原文中的连续片段，不能改写、不能加标点、不能用简称。"
+                "notes.term 可以取自 title（人名、地名、篇名），其余字段只能取自正文行。"
                 "做不到就从数组里删掉该项（允许空数组）。只输出完整 JSON。")
     if "confidence" in r:
         return ("confidence 必须恰好是那 13 个键、每个 0–1；字段留空时填 0.0。"
@@ -296,7 +319,8 @@ def annotate_one(gw, rec, intro, max_calls=None):
     max_calls = max_calls or MAX_ATTEMPTS
     retry_cap = max(2, max_calls - 1)  # 让 TC_POEM_ATTEMPTS 真正生效（此前固定 3 次）
     user_prompt = build_user_prompt(rec, intro)
-    src = rec["content"]
+    src, _restored = record_lines(rec)
+    title = rec.get("title") or ""
     messages = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": user_prompt}]
     calls = 0
@@ -310,7 +334,7 @@ def annotate_one(gw, rec, intro, max_calls=None):
             if not isinstance(obj, dict) or "output" not in obj:
                 raise ValueError("missing output key")
             out, ev = obj.get("output"), obj.get("evidence") or {}
-            V.validate_poem_output(out, src)
+            V.validate_poem_output(out, src, title=title)
             if not isinstance(ev, dict):
                 raise ValueError("evidence must be object")
             kwargs = {"task_id": rec["task_id"],
@@ -357,6 +381,8 @@ def main():
                     help="half-open rank window START:END; never steps past END")
     ap.add_argument("--task-ids", default=None,
                     help="retry mode: only these poem ids (poem: prefix optional), id ascending")
+    ap.add_argument("--reannotate", action="store_true",
+                    help="retry mode: 允许重标已完成记录（修历史缺陷用，配合 --task-ids）")
     ap.add_argument("--no-global-state", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--input", default=os.path.join(ROOT, "input/data/poems.jsonl.gz"))
@@ -429,7 +455,7 @@ def main():
         scan_end = len(rows)
         for i in retry_ids:
             rank, rec = by_id[i]
-            if rec["task_id"] in done:
+            if rec["task_id"] in done and not args.reannotate:
                 skipped += 1
                 continue
             picked.append((rank, rec))
@@ -440,7 +466,7 @@ def main():
             if rec["task_id"] in done or rec["task_id"] in partial:
                 skipped += 1
                 continue
-            nlines = len([ln for ln in rec["content"] if ln.strip()])
+            nlines = len(record_lines(rec)[0])
             if nlines > args.max_lines:
                 manual.append({"task_id": rec["task_id"], "source_id": rec["source_id"],
                                "line_count": nlines,

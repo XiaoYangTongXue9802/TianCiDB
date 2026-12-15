@@ -22,6 +22,7 @@ import argparse
 import gzip
 import json
 import os
+import re
 import sys
 
 AUTHOR_KEYS = [
@@ -37,6 +38,32 @@ POEM_KEYS = [
 ]
 # v3.1：imagery_free（B 项）是可选的自由意象，老记录没有该键也照样合法
 POEM_KEYS_OPTIONAL = ["imagery_free"]
+
+
+_CURVE_TYPE = "元曲"
+
+
+def record_lines(rec):
+    """原文行清单。元曲数据源把正文前段写进了 title（形如「曲牌・正文…」），
+    这里把「・」之后、按句末标点断开的正文段还原到行首，与 content 拼成完整正文。
+    返回 (lines, restored)。stable_key / content_hash 不动，只扩大标注/校验的原文范围。
+    """
+    content = [ln for ln in (rec.get("content") or []) if ln and ln.strip()]
+    title = (rec.get("title") or "").strip()
+    if rec.get("type_name") != _CURVE_TYPE or "・" not in title:
+        return content, False
+    _tune, _, body = title.partition("・")
+    body = body.strip()
+    if not body or not any(ch in body for ch in "，。；！？"):
+        return content, False
+    segs = [x for x in re.split(r"(?<=[。！？])", body) if x.strip()]
+    if not segs:
+        return content, False
+    if content and not segs[-1].rstrip().endswith(("。", "！", "？")):
+        segs[-1] = segs[-1] + content[0]
+        content = content[1:]
+    lines = [x.strip() for x in segs if x.strip()] + content
+    return (lines, True) if lines else (content, False)
 POEM_CONF = [
     "themes", "seasons", "festivals", "emotions", "translation", "notes",
     "appreciation", "famous_lines", "difficulty", "rare_chars", "allusions",
@@ -172,7 +199,13 @@ def validate_author_output(out, ctx=None):
     return warnings
 
 
-def validate_poem_output(out, src=None):
+def validate_poem_output(out, src=None, title=None):
+    """src=原文行清单（元曲已由调用方还原 title 里的正文段）；title=标题。
+
+    notes.term 允许取自标题：唐诗标题里的人名、地名、篇名（宋之悌、北固、卷阿…）
+    对读者同样需要释义，但其余字段（imagery_free/famous_lines/allusions/rare_chars）
+    仍必须落在正文行上。
+    """
     if not isinstance(out, dict):
         raise Fail("output 必须是对象")
     extra = set(out) - set(POEM_KEYS) - set(POEM_KEYS_OPTIONAL)
@@ -258,8 +291,9 @@ def validate_poem_output(out, src=None):
 
     if src is not None:
         text = "\n".join(src)
+        notes_text = (f"{title}\n{text}" if title else text)
         for item in out["notes"]:
-            if item["term"] not in text:
+            if item["term"] not in notes_text:
                 raise Fail(f"notes.term 不是原文子串: {item['term']}")
         for item in out["famous_lines"]:
             if item["text"] not in text:
@@ -277,7 +311,7 @@ ENVELOPE_KEYS = {"task_id", "domain", "source_id", "stable_key", "source_sha256"
                  "ok", "output", "error", "agent", "created_at"}
 
 
-def validate_envelope(rec, domain, ctx_by_task=None, src_by_task=None):
+def validate_envelope(rec, domain, ctx_by_task=None, src_by_task=None, title_by_task=None):
     """Return (warnings, error). error is None when valid."""
     if not isinstance(rec, dict):
         return [], "envelope_not_object"
@@ -311,10 +345,11 @@ def validate_envelope(rec, domain, ctx_by_task=None, src_by_task=None):
     out = rec["output"]
     ctx = (ctx_by_task or {}).get(rec["task_id"])
     src = (src_by_task or {}).get(rec["task_id"])
+    title = (title_by_task or {}).get(rec["task_id"])
     try:
         if domain == "author":
             return validate_author_output(out, ctx), None
-        return validate_poem_output(out, src), None
+        return validate_poem_output(out, src, title=title), None
     except Fail as exc:
         return [], str(exc)
 
@@ -375,15 +410,15 @@ def main():
                     help="flag basis=史料/学界共识/原文 with empty sources")
     args = ap.parse_args()
 
-    ctx_by_task, src_by_task = {}, {}
+    ctx_by_task, src_by_task, title_by_task = {}, {}, {}
     if args.input:
         for _, rec in load_jsonl(args.input):
             if isinstance(rec, dict) and "task_id" in rec:
                 if args.domain == "author":
                     ctx_by_task[rec["task_id"]] = rec.get("author_description")
                 else:
-                    c = rec.get("content")
-                    src_by_task[rec["task_id"]] = c if isinstance(c, list) else None
+                    src_by_task[rec["task_id"]] = record_lines(rec)[0] or None
+                    title_by_task[rec["task_id"]] = rec.get("title") or ""
 
     errors, warnings, seen = [], [], set()
     total = ok_n = fail_n = 0
@@ -399,7 +434,7 @@ def main():
             fail_n += 1
             continue
         seen.add(tid)
-        warns, err = validate_envelope(rec, args.domain, ctx_by_task, src_by_task)
+        warns, err = validate_envelope(rec, args.domain, ctx_by_task, src_by_task, title_by_task)
         if err:
             errors.append({"line": lineno, "task_id": tid, "detail": err})
             fail_n += 1
