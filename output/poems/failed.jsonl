@@ -95,3 +95,5 @@
 {"task_id":"poem:68331","source_id":68331,"reason":"Fail: notes.term 不是原文子串: 重门","detail":"kind=content; attempts=3"}
 {"task_id":"poem:68801","source_id":68801,"reason":"Fail: imagery_free 含原文外取值: ['儿童']","detail":"kind=content; attempts=3"}
 {"task_id":"poem:69247","source_id":69247,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:69853","source_id":69853,"reason":"Fail: imagery_free 含原文外取值: ['树叶']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:69857","source_id":69857,"reason":"Fail: imagery_free 含原文外取值: ['茶苗']","detail":"kind=content; attempts=3"}
