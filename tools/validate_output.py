@@ -42,14 +42,72 @@ POEM_KEYS_OPTIONAL = ["imagery_free"]
 
 _CURVE_TYPE = "元曲"
 
+# 源文本勘误层：input/corrections/*.jsonl 是「原文不动、改动留痕」的独立资产。
+# 源库快照（poetry.db）与抽取出的 poems.jsonl.gz 一个字节都不改；这里只在读取时套用，
+# 让标注与校验看到同一份订正后的原文。每条都必须带证据（页/版本/摘录）才会被应用。
+_CORRECTIONS = None
+
+
+def _load_corrections():
+    global _CORRECTIONS
+    if _CORRECTIONS is not None:
+        return _CORRECTIONS
+    import glob
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    table = {}
+    for path in sorted(glob.glob(os.path.join(root, "input", "corrections", "*.jsonl"))):
+        with open(path, encoding="utf-8") as fh:
+            for ln in fh:
+                ln = ln.strip()
+                if not ln:
+                    continue
+                row = json.loads(ln)
+                if not row.get("applied", True):
+                    continue
+                if not row.get("evidence") or row.get("verified") is not True:
+                    sys.exit(f"correction without verified evidence: {path}: {row.get('source_id')}")
+                table.setdefault(row["source_id"], []).append(row)
+    _CORRECTIONS = table
+    return table
+
+
+def _apply_corrections(rec):
+    """把勘误层的 find→replace 应用到 title/content，返回 (title, content)。"""
+    table = _load_corrections()
+    title = rec.get("title") or ""
+    content = rec.get("content") or []
+    for row in table.get(rec.get("source_id"), []):
+        find, repl, field = row["find"], row["replace"], row["field"]
+        if field == "title":
+            if title.count(find) != 1:
+                sys.exit(f"correction anchor not unique in title of {rec.get('source_id')}: {find!r}")
+            title = title.replace(find, repl)
+        elif field == "content":
+            joined = "".join(content)
+            if joined.count(find) != 1:
+                sys.exit(f"correction anchor not unique in content of {rec.get('source_id')}: {find!r}")
+            joined = joined.replace(find, repl)
+            content = [joined] if len(content) == 1 else content
+            if len(content) != 1:
+                # 跨行替换：逐行重拼后按原行长度切回
+                out, pos = [], 0
+                for ln in (rec.get("content") or []):
+                    out.append(joined[pos:pos + len(ln)])
+                    pos += len(ln)
+                content = out
+        else:
+            sys.exit(f"unknown correction field {field!r}")
+    return title, content
+
 
 def record_lines(rec):
     """原文行清单。元曲数据源把正文前段写进了 title（形如「曲牌・正文…」），
     这里把「・」之后、按句末标点断开的正文段还原到行首，与 content 拼成完整正文。
     返回 (lines, restored)。stable_key / content_hash 不动，只扩大标注/校验的原文范围。
     """
-    content = [ln for ln in (rec.get("content") or []) if ln and ln.strip()]
-    title = (rec.get("title") or "").strip()
+    _title, _content = _apply_corrections(rec)
+    content = [ln for ln in _content if ln and ln.strip()]
+    title = (_title or "").strip()
     if rec.get("type_name") != _CURVE_TYPE or "・" not in title:
         return content, False
     _tune, _, body = title.partition("・")

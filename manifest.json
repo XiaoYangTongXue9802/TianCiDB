@@ -3,7 +3,7 @@
   "branch": "model/deepseek-v4.1-flash",
   "spec": "cloud-brief-v1.2",
   "created_at": "2026-12-09T00:20:45+08:00",
-  "updated_at": "2026-12-15T12:48:56+08:00",
+  "updated_at": "2026-12-15T17:05:00+08:00",
   "source": {
     "release": "source-v1",
     "poetry_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
@@ -6476,7 +6476,7 @@
       "rank_end": 69402,
       "file": "output/poems/batches/batch-000177.jsonl.gz",
       "count": 95,
-      "sha256": "390e19478d9271368fcc155641ac0c2b790859e3bcea947f9e09870087874db4",
+      "sha256": "54757d234bc8e8905407a9e76a156003d54809255715833f4d3f2770f6817f2d",
       "evidence_file": "output/poems/evidence/evidence-000177.jsonl.gz",
       "evidence_count": 95,
       "evidence_sha256": "69b3a0561c4ed52a63100c8fc4875899bdbc4d892ae21e4b297eedf88107adb2",
@@ -6497,7 +6497,15 @@
       "rate_limited_429": 0,
       "rate_limit_rate": 0.0,
       "aborted": false,
-      "stop_reason": null
+      "stop_reason": null,
+      "reannotated": [
+        {
+          "task_id": "poem:66121",
+          "reason": "源文本勘误 玉萧→玉箫 后重标",
+          "at": "2026-12-15T17:05:00+08:00"
+        }
+      ],
+      "updated_at": "2026-12-15T17:05:00+08:00"
     },
     {
       "batch": "000178",
@@ -7045,6 +7053,54 @@
           "claim": "开元年间任魏州司功参军，具体年份不可考"
         }
       ]
+    },
+    {
+      "kind": "source_text",
+      "layer": "input/corrections/yuanqu-text.jsonl",
+      "policy": "源库快照与 poems.jsonl.gz 不改；读取时套用勘误，标注与校验共用 record_lines 的同一份订正原文",
+      "items": [
+        {
+          "task_id": "poem:66121",
+          "field": "title",
+          "from": "秦台玉萧声断绝",
+          "to": "秦台玉箫声断绝",
+          "witnesses": [
+            "zh.wikisource.org 侍香金童 oldid=335878",
+            "sou-yun.cn 侍香金童"
+          ],
+          "tier": "primary_witness",
+          "verified": true
+        },
+        {
+          "task_id": "poem:72553",
+          "field": "content",
+          "from": "志诚心看谁去败",
+          "to": "志诚心看谁先败",
+          "witnesses": [
+            "zh.wikisource.org 醉春風 (荊幹臣) oldid=336038"
+          ],
+          "tier": "single_witness",
+          "verified": true
+        },
+        {
+          "task_id": "poem:75038",
+          "field": "content",
+          "from": "纵不是你忄总开罗叩",
+          "to": null,
+          "decision": "keep",
+          "reason": "五个线上来源此处均为缺字「□」，无真字可补；且诸本多「你是昨」三字，属版本差异",
+          "tier": "five_witnesses_missing_glyph",
+          "verified": true,
+          "applied": false
+        }
+      ],
+      "applied_at": "2026-12-15T17:05:00+08:00",
+      "corrections_file_sha256": "bd5de391f8f4e541580b203dfc5add939fbd35558600d942e2ed82e05054bb91",
+      "revalidated": {
+        "batch": "000177",
+        "before": "1 schema_fail (poem:66121 imagery_free 玉萧)",
+        "after": "0 schema_fail / 95 ok"
+      }
     }
   ],
   "failed_resolved": [
@@ -7090,6 +7146,30 @@
       "tier": "secondary_compilation",
       "verified": false,
       "note": "小传正文不在本资产内，由 source-v1 重建；标注记录以 bio:<sha256> 引用"
+    },
+    "yuanqu_title_restore": {
+      "report": "references/yuanqu-title-restore.md",
+      "evidence": {
+        "file": "references/yuanqu-title-restore-evidence.jsonl.gz",
+        "sha256": "f15db084eb022d40f369ccb299bde501681df10dbf6530cb087dff3952b15ebc",
+        "rows": 1949
+      },
+      "corpus_index": {
+        "file": "references/yuanqu-corpus-index.jsonl.gz",
+        "sha256": "87534485de810c768c5798925b9ca7f64443b8c2f484bf92aaeac3efd33b3d49",
+        "rows": 355
+      },
+      "site": "zh.wikisource.org",
+      "collection": "Category:全元曲",
+      "result": {
+        "located": 475,
+        "exact": 291,
+        "located_pct": 24.4,
+        "mid_sentence_pct": 90.3
+      },
+      "tier": "primary_witness",
+      "verified": true,
+      "note": "只证明「・ 之后是正文」这一结构判断；不证明正文用字"
     }
   }
 }
