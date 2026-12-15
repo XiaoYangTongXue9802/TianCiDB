@@ -1,0 +1,37 @@
+{"task_id":"poem:70586","source_id":70586,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70594","source_id":70594,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70596","source_id":70596,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70603","source_id":70603,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70628","source_id":70628,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70632","source_id":70632,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70639","source_id":70639,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70642","source_id":70642,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70651","source_id":70651,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70660","source_id":70660,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70696","source_id":70696,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70697","source_id":70697,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70703","source_id":70703,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70705","source_id":70705,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70715","source_id":70715,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70750","source_id":70750,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70768","source_id":70768,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70783","source_id":70783,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70793","source_id":70793,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70796","source_id":70796,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70808","source_id":70808,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70847","source_id":70847,"reason":"JSONDecodeError: Expecting ',' delimiter: line 1 column 1281 (char 1280)","detail":"kind=content; attempts=3"}
+{"task_id":"poem:70848","source_id":70848,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70849","source_id":70849,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70875","source_id":70875,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70920","source_id":70920,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70922","source_id":70922,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70923","source_id":70923,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70924","source_id":70924,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70926","source_id":70926,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70988","source_id":70988,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70994","source_id":70994,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:70996","source_id":70996,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:71075","source_id":71075,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:71077","source_id":71077,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:71163","source_id":71163,"reason":"Fail: notes.term 不是原文子串: 蔡伯喈","detail":"kind=content; attempts=3"}
+{"task_id":"poem:71179","source_id":71179,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
