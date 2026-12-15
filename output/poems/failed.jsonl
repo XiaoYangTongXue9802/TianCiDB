@@ -92,3 +92,4 @@
 {"task_id":"poem:67076","source_id":67076,"reason":"Fail: imagery_free 含原文外取值: ['寒蛩', '户牖']","detail":"kind=content; attempts=3"}
 {"task_id":"poem:67258","source_id":67258,"reason":"Fail: imagery_free 含原文外取值: ['战鞍', '离愁']","detail":"kind=content; attempts=3"}
 {"task_id":"poem:67286","source_id":67286,"reason":"Fail: imagery_free 含原文外取值: ['黄篆', '翠屏']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:68331","source_id":68331,"reason":"Fail: notes.term 不是原文子串: 重门","detail":"kind=content; attempts=3"}
