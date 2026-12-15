@@ -3,7 +3,7 @@
   "branch": "model/deepseek-v4.1-flash",
   "spec": "cloud-brief-v1.2",
   "created_at": "2026-12-09T00:20:45+08:00",
-  "updated_at": "2026-12-15T17:05:00+08:00",
+  "updated_at": "2026-12-15T18:45:00+08:00",
   "source": {
     "release": "source-v1",
     "poetry_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
@@ -6479,7 +6479,7 @@
       "sha256": "54757d234bc8e8905407a9e76a156003d54809255715833f4d3f2770f6817f2d",
       "evidence_file": "output/poems/evidence/evidence-000177.jsonl.gz",
       "evidence_count": 95,
-      "evidence_sha256": "69b3a0561c4ed52a63100c8fc4875899bdbc4d892ae21e4b297eedf88107adb2",
+      "evidence_sha256": "b0e9a990c30d2ee7ee44dec6e7e054e8e421146e131067d87fa3df6469546a42",
       "requested": 99,
       "planned": 99,
       "skipped_completed": 0,
@@ -6505,7 +6505,14 @@
           "at": "2026-12-15T17:05:00+08:00"
         }
       ],
-      "updated_at": "2026-12-15T17:05:00+08:00"
+      "updated_at": "2026-12-15T17:05:00+08:00",
+      "evidence_reannotated": [
+        {
+          "task_id": "poem:66121",
+          "reason": "源文本勘误后重标，evidence 同步替换",
+          "at": "2026-12-15T18:45:00+08:00"
+        }
+      ]
     },
     {
       "batch": "000178",
