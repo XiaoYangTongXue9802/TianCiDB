@@ -101,3 +101,8 @@
 {"batch":"000175","ts":"2026-12-15T09:25:53+08:00","prompt_version":"poem-v4","task_id":"poem:69247","source_id":69247,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
 {"batch":"000176","ts":"2026-12-15T09:58:52+08:00","prompt_version":"poem-v4","task_id":"poem:69853","source_id":69853,"reason":"Fail: imagery_free 含原文外取值: ['树叶']","detail":"kind=content; attempts=3"}
 {"batch":"000176","ts":"2026-12-15T09:58:52+08:00","prompt_version":"poem-v4","task_id":"poem:69857","source_id":69857,"reason":"Fail: imagery_free 含原文外取值: ['茶苗']","detail":"kind=content; attempts=3"}
+{"batch":"000177","ts":"2026-12-15T12:15:25+08:00","prompt_version":"poem-v5","task_id":"poem:32076","source_id":32076,"reason":"systemic: TimeoutError: timed out","detail":"kind=systemic; attempts=3"}
+{"batch":"000177","ts":"2026-12-15T12:15:25+08:00","prompt_version":"poem-v5","task_id":"poem:36895","source_id":36895,"reason":"systemic: TimeoutError: timed out","detail":"kind=systemic; attempts=3"}
+{"batch":"000177","ts":"2026-12-15T12:15:25+08:00","prompt_version":"poem-v5","task_id":"poem:37552","source_id":37552,"reason":"systemic: TimeoutError: timed out","detail":"kind=systemic; attempts=3"}
+{"batch":"000177","ts":"2026-12-15T12:15:25+08:00","prompt_version":"poem-v5","task_id":"poem:65466","source_id":65466,"reason":"Fail: notes.term 不是原文子串: 圭璋","detail":"kind=content; attempts=3"}
+{"batch":"000178","ts":"2026-12-15T12:28:15+08:00","prompt_version":"poem-v5","task_id":"poem:32076","source_id":32076,"reason":"systemic: TimeoutError: timed out","detail":"kind=systemic; attempts=3"}
