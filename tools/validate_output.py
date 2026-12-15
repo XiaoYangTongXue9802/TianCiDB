@@ -56,7 +56,10 @@ def record_lines(rec):
     body = body.strip()
     if not body or not any(ch in body for ch in "，。；！？"):
         return content, False
-    segs = [x for x in re.split(r"(?<=[。！？])", body) if x.strip()]
+    # 少数记录是「曲牌・南/北・正文」（南吕宫、北调）
+    body = re.sub(r"^[南北]・\s*", "", body)
+    segs = [x for x in re.split(r"(?<=[。！？])", body)
+            if x.strip() and re.search(r"[\u4e00-\u9fff0-9A-Za-z]", x)]
     if not segs:
         return content, False
     if content and not segs[-1].rstrip().endswith(("。", "！", "？")):
