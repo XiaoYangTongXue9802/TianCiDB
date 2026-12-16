@@ -82,3 +82,15 @@
 {"task_id":"poem:79259","source_id":79259,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
 {"task_id":"poem:79303","source_id":79303,"reason":"Fail: rare_chars.char 不在原文: 葺","detail":"kind=content; attempts=3"}
 {"task_id":"poem:79308","source_id":79308,"reason":"Fail: rare_chars.char 不在原文: 葺","detail":"kind=content; attempts=3"}
+{"task_id":"poem:79494","source_id":79494,"reason":"Fail: rare_chars.char 不在原文: 圜","detail":"kind=content; attempts=3"}
+{"task_id":"poem:79539","source_id":79539,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:79568","source_id":79568,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:79569","source_id":79569,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:79575","source_id":79575,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:79589","source_id":79589,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:79591","source_id":79591,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:79623","source_id":79623,"reason":"Fail: rare_chars.char 不在原文: 霶","detail":"kind=content; attempts=3"}
+{"task_id":"poem:79642","source_id":79642,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:79755","source_id":79755,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:79811","source_id":79811,"reason":"Fail: rare_chars.char 不在原文: 霁","detail":"kind=content; attempts=3"}
+{"task_id":"poem:79813","source_id":79813,"reason":"Fail: rare_chars.char 不在原文: 廨","detail":"kind=content; attempts=3"}
