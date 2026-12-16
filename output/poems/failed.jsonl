@@ -66,3 +66,4 @@
 {"task_id":"poem:73200","source_id":73200,"reason":"Fail: allusions.text 不是原文子串: 蔡顺","detail":"kind=content; attempts=3"}
 {"task_id":"poem:73818","source_id":73818,"reason":"Fail: rare_chars.char 不在原文: 圯","detail":"kind=content; attempts=3"}
 {"task_id":"poem:75367","source_id":75367,"reason":"Fail: rare_chars.char 不在原文: 苻","detail":"kind=content; attempts=3"}
+{"task_id":"poem:75900","source_id":75900,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
