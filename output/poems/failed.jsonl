@@ -72,3 +72,4 @@
 {"task_id":"poem:77627","source_id":77627,"reason":"Fail: rare_chars.char 不在原文: 浄","detail":"kind=content; attempts=3"}
 {"task_id":"poem:77766","source_id":77766,"reason":"Fail: rare_chars.char 不在原文: 䜩","detail":"kind=content; attempts=3"}
 {"task_id":"poem:77792","source_id":77792,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:77918","source_id":77918,"reason":"Fail: rare_chars.char 不在原文: 瑯","detail":"kind=content; attempts=3"}
