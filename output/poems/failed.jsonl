@@ -102,3 +102,13 @@
 {"task_id":"poem:80160","source_id":80160,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:80208","source_id":80208,"reason":"Fail: rare_chars.char 不在原文: 葆","detail":"kind=content; attempts=3"}
 {"task_id":"poem:80279","source_id":80279,"reason":"Fail: rare_chars.char 不在原文: 籧","detail":"kind=content; attempts=3"}
+{"task_id":"poem:80568","source_id":80568,"reason":"Fail: rare_chars.char 不在原文: 綦","detail":"kind=content; attempts=3"}
+{"task_id":"poem:80619","source_id":80619,"reason":"Fail: rare_chars.char 不在原文: 儤","detail":"kind=content; attempts=3"}
+{"task_id":"poem:80664","source_id":80664,"reason":"Fail: rare_chars.char 不在原文: 屦","detail":"kind=content; attempts=3"}
+{"task_id":"poem:80685","source_id":80685,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:80725","source_id":80725,"reason":"Fail: rare_chars.char 不在原文: 耨","detail":"kind=content; attempts=3"}
+{"task_id":"poem:80802","source_id":80802,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:80841","source_id":80841,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:80847","source_id":80847,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:80855","source_id":80855,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:80862","source_id":80862,"reason":"Fail: imagery 含词表外取值: ['戈', '米', '船', '蚕']","detail":"kind=content; attempts=3"}
