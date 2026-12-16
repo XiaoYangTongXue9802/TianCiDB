@@ -119,3 +119,5 @@
 {"task_id":"poem:81267","source_id":81267,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
 {"task_id":"poem:81295","source_id":81295,"reason":"Fail: imagery 含词表外取值: ['屋', '纸']","detail":"kind=content; attempts=3"}
 {"task_id":"poem:81463","source_id":81463,"reason":"Fail: rare_chars.char 不在原文: 偈","detail":"kind=content; attempts=3"}
+{"task_id":"poem:82084","source_id":82084,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
+{"task_id":"poem:82215","source_id":82215,"reason":"Fail: rare_chars.char 不在原文: 龛","detail":"kind=content; attempts=3"}
