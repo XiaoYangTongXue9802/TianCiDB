@@ -68,3 +68,7 @@
 {"task_id":"poem:75367","source_id":75367,"reason":"Fail: rare_chars.char 不在原文: 苻","detail":"kind=content; attempts=3"}
 {"task_id":"poem:75900","source_id":75900,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:77003","source_id":77003,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:77532","source_id":77532,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:77627","source_id":77627,"reason":"Fail: rare_chars.char 不在原文: 浄","detail":"kind=content; attempts=3"}
+{"task_id":"poem:77766","source_id":77766,"reason":"Fail: rare_chars.char 不在原文: 䜩","detail":"kind=content; attempts=3"}
+{"task_id":"poem:77792","source_id":77792,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
