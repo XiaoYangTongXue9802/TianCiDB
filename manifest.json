@@ -3,7 +3,7 @@
   "branch": "model/deepseek-v4.1-flash",
   "spec": "cloud-brief-v1.2",
   "created_at": "2026-12-09T00:20:45+08:00",
-  "updated_at": "2026-12-16T16:58:36+08:00",
+  "updated_at": "2026-12-16T17:47:53+08:00",
   "source": {
     "release": "source-v1",
     "poetry_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
@@ -7204,6 +7204,42 @@
       "rate_limit_rate": 0.0,
       "aborted": false,
       "stop_reason": null
+    },
+    {
+      "batch": "000197",
+      "domain": "poem",
+      "kind": "normal",
+      "retry_of": null,
+      "prompt_version": "poem-v5",
+      "order": "id_asc",
+      "main_sync": "44c7aec",
+      "window": null,
+      "rank_start": 77806,
+      "rank_end": 78305,
+      "file": "output/poems/batches/batch-000197.jsonl.gz",
+      "count": 500,
+      "sha256": "7757ba9a0d370776d52ac74e0e2ec1a581511ca6917f3fcb05373db9f1719da3",
+      "evidence_file": "output/poems/evidence/evidence-000197.jsonl.gz",
+      "evidence_count": 500,
+      "evidence_sha256": "bd1fbf9a0fa54f883f8ca4dc28384e9e54babbec04bc08d175475cfe6a40dd01",
+      "requested": 500,
+      "planned": 500,
+      "skipped_completed": 0,
+      "manual_skipped": 0,
+      "unattempted": 0,
+      "ok": 500,
+      "failed": 0,
+      "schema_failures": 0,
+      "schema_fail_rate": 0.0,
+      "reasoning_effort": "medium",
+      "max_tokens": null,
+      "workers": 24,
+      "elapsed_sec": 2944.0,
+      "requests": 511,
+      "rate_limited_429": 0,
+      "rate_limit_rate": 0.0,
+      "aborted": false,
+      "stop_reason": null
     }
   ],
   "coverage": {
@@ -7213,10 +7249,10 @@
       "failed": 0
     },
     "poems": {
-      "requested": 77721,
-      "ok": 77430,
+      "requested": 78221,
+      "ok": 77930,
       "failed": 291,
-      "batches": 167
+      "batches": 168
     }
   },
   "failed": [],
