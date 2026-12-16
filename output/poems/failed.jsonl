@@ -118,3 +118,4 @@
 {"task_id":"poem:81259","source_id":81259,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:81267","source_id":81267,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
 {"task_id":"poem:81295","source_id":81295,"reason":"Fail: imagery 含词表外取值: ['屋', '纸']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:81463","source_id":81463,"reason":"Fail: rare_chars.char 不在原文: 偈","detail":"kind=content; attempts=3"}
