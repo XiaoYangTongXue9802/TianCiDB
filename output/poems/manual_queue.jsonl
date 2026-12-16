@@ -280,3 +280,6 @@
 {"task_id":"poem:73569","source_id":73569,"line_count":46,"reason":"long_text_needs_manual"}
 {"task_id":"poem:73585","source_id":73585,"line_count":64,"reason":"long_text_needs_manual"}
 {"task_id":"poem:73673","source_id":73673,"line_count":50,"reason":"long_text_needs_manual"}
+{"task_id":"poem:73802","source_id":73802,"line_count":47,"reason":"long_text_needs_manual"}
+{"task_id":"poem:73827","source_id":73827,"line_count":56,"reason":"long_text_needs_manual"}
+{"task_id":"poem:74030","source_id":74030,"line_count":52,"reason":"long_text_needs_manual"}
