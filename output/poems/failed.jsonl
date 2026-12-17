@@ -140,3 +140,5 @@
 {"task_id":"poem:85832","source_id":85832,"reason":"Fail: allusions.text 不是原文子串: 张天师","detail":"kind=content; attempts=3"}
 {"task_id":"poem:85899","source_id":85899,"reason":"Fail: rare_chars.char 不在原文: 觧","detail":"kind=content; attempts=3"}
 {"task_id":"poem:86004","source_id":86004,"reason":"Fail: rare_chars.char 不在原文: 偪","detail":"kind=content; attempts=3"}
+{"task_id":"poem:86412","source_id":86412,"reason":"Fail: rare_chars.char 不在原文: 宕","detail":"kind=content; attempts=3"}
+{"task_id":"poem:86866","source_id":86866,"reason":"Fail: rare_chars.char 不在原文: 屐","detail":"kind=content; attempts=3"}
