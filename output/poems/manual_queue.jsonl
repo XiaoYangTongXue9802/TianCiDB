@@ -303,3 +303,5 @@
 {"task_id":"poem:79036","source_id":79036,"line_count":76,"reason":"long_text_needs_manual"}
 {"task_id":"poem:85330","source_id":85330,"line_count":68,"reason":"long_text_needs_manual"}
 {"task_id":"poem:85389","source_id":85389,"line_count":42,"reason":"long_text_needs_manual"}
+{"task_id":"poem:85716","source_id":85716,"line_count":150,"reason":"long_text_needs_manual"}
+{"task_id":"poem:85717","source_id":85717,"line_count":72,"reason":"long_text_needs_manual"}

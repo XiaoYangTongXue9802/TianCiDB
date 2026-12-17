@@ -135,3 +135,7 @@
 {"task_id":"poem:84197","source_id":84197,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:85199","source_id":85199,"reason":"Fail: imagery_free 含原文外取值: ['水仙']","detail":"kind=content; attempts=3"}
 {"task_id":"poem:85268","source_id":85268,"reason":"Fail: rare_chars.char 不在原文: 皋","detail":"kind=content; attempts=3"}
+{"task_id":"poem:85527","source_id":85527,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:85787","source_id":85787,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:85832","source_id":85832,"reason":"Fail: allusions.text 不是原文子串: 张天师","detail":"kind=content; attempts=3"}
+{"task_id":"poem:85899","source_id":85899,"reason":"Fail: rare_chars.char 不在原文: 觧","detail":"kind=content; attempts=3"}
