@@ -139,3 +139,4 @@
 {"task_id":"poem:85787","source_id":85787,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:85832","source_id":85832,"reason":"Fail: allusions.text 不是原文子串: 张天师","detail":"kind=content; attempts=3"}
 {"task_id":"poem:85899","source_id":85899,"reason":"Fail: rare_chars.char 不在原文: 觧","detail":"kind=content; attempts=3"}
+{"task_id":"poem:86004","source_id":86004,"reason":"Fail: rare_chars.char 不在原文: 偪","detail":"kind=content; attempts=3"}
