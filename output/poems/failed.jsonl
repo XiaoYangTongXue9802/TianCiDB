@@ -121,3 +121,7 @@
 {"task_id":"poem:81463","source_id":81463,"reason":"Fail: rare_chars.char 不在原文: 偈","detail":"kind=content; attempts=3"}
 {"task_id":"poem:82084","source_id":82084,"reason":"Fail: translation 含空项","detail":"kind=content; attempts=3"}
 {"task_id":"poem:82215","source_id":82215,"reason":"Fail: rare_chars.char 不在原文: 龛","detail":"kind=content; attempts=3"}
+{"task_id":"poem:82945","source_id":82945,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:82992","source_id":82992,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:82993","source_id":82993,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:83102","source_id":83102,"reason":"Fail: rare_chars.char 不在原文: 楙","detail":"kind=content; attempts=3"}
