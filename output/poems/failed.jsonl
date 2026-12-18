@@ -142,3 +142,4 @@
 {"task_id":"poem:86004","source_id":86004,"reason":"Fail: rare_chars.char 不在原文: 偪","detail":"kind=content; attempts=3"}
 {"task_id":"poem:86412","source_id":86412,"reason":"Fail: rare_chars.char 不在原文: 宕","detail":"kind=content; attempts=3"}
 {"task_id":"poem:86866","source_id":86866,"reason":"Fail: rare_chars.char 不在原文: 屐","detail":"kind=content; attempts=3"}
+{"task_id":"poem:87097","source_id":87097,"reason":"Fail: rare_chars.char 不在原文: 僊","detail":"kind=content; attempts=3"}
