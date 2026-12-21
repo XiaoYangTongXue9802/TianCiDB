@@ -199,3 +199,4 @@
 {"task_id":"poem:89347","source_id":89347,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:89356","source_id":89356,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:89380","source_id":89380,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
+{"task_id":"poem:89526","source_id":89526,"reason":"Fail: rare_chars.char 不在原文: 澉","detail":"kind=content; attempts=3"}
