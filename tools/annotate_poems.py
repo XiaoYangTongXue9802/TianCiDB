@@ -287,9 +287,10 @@ def _hint_for(reason, rec=None):
                 "原文/史料/学界共识/合理推断/不可考；不要写 creation.basis 里的 编年考证 或 无。"
                 "给 /creation 那条用 史料 或 学界共识。只输出完整 JSON。")
     if "imagery_free" in r:
-        return ("上一次 imagery_free 不合格：它不受词表约束，但每项必须 1–4 字、是**原文连续子串**、"
-                "不能与 imagery 重复、最多 6 项。原文里没有的字不要写，宁可留空数组。"
-                "只输出完整 JSON。")
+        return (f"上一次失败原因：{r}。imagery_free 不受词表约束，但每项必须 1–4 字、"
+                "是正文行清单里的连续子串、不能与 imagery 重复、最多 6 项。"
+                "标题、作者名、作者简介都不算正文；只出现在标题或作者名里的词，删掉该项。"
+                "原文里没有的字不要写，宁可留空数组。只输出完整 JSON。")
     if "imagery" in r:
         return ("上一次 imagery 不合格：只能取词表内的单词（每项 1 个字/词），最多 6 项。"
                 "超了就把最次要的删掉只留 6 个；词表外的意象宁可不写，不要写表外字。"
@@ -298,11 +299,32 @@ def _hint_for(reason, rec=None):
         return ("上一次 evidence 里有空数组字段。某个字段没有证据就整个键不要写，"
                 "不要留 []；但有内容的字段（notes/allusions/famous_lines/rare_chars 的每一项）"
                 "必须各有一条。只输出完整 JSON。")
+    if "themes" in r:
+        return (f"上一次失败原因：{r}。themes 只能取词表内的词，最多 6 个；"
+                "词表里没有的写法不要造词，宁可留空数组。只输出完整 JSON。")
     if "不是原文子串" in r or "不在原文" in r:
-        return ("notes.term / famous_lines.text / allusions.text / rare_chars.char "
-                "必须逐字摘抄原文中的连续片段，不能改写、不能加标点、不能用简称。"
-                "notes.term 可以取自 title（人名、地名、篇名），其余字段只能取自正文行。"
-                "做不到就从数组里删掉该项（允许空数组）。只输出完整 JSON。")
+        m = re.search(
+            r"(notes\.term|famous_lines\.text|allusions\.text|rare_chars\.char)"
+            r"\s*(?:不是原文子串|不在原文)[:：]\s*(.+?)\s*$", r)
+        detail = ""
+        if m:
+            field, token = m.group(1), m.group(2)
+            detail = f"上一次 {field} 写了「{token}」，"
+            if rec is not None:
+                title = rec.get("title") or ""
+                lines, _ = record_lines(rec)
+                body = "".join(lines)
+                if token in title and token not in body:
+                    detail += "它只出现在标题、不在正文行清单里；标题不算正文，"
+                elif token not in title and token not in body:
+                    detail += "它既不在标题也不在正文（可能来自作者名、曲名等元数据），"
+                else:
+                    detail += "它没有落在正文行清单里，"
+        return (detail + "notes.term 是唯一例外，可取自标题或正文；其余字段"
+                "（famous_lines.text / allusions.text / rare_chars.char / imagery_free）"
+                "只能取自正文行清单，标题、作者、作者简介都不算正文。"
+                "做不到就把该项连同 evidence 里对应的指针一起删掉（允许空数组）。"
+                "只输出完整 JSON。")
     if "confidence" in r:
         return ("confidence 必须恰好是那 13 个键、每个 0–1；字段留空时填 0.0。"
                 "creation.confidence 与 creation.basis 一起校验。只输出完整 JSON。")
