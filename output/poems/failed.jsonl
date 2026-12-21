@@ -1,4 +1,0 @@
-{"task_id":"poem:79575","source_id":79575,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
-{"task_id":"poem:79755","source_id":79755,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
-{"task_id":"poem:80160","source_id":80160,"reason":"Fail: rare_chars.char 不在原文: 虀","detail":"kind=content; attempts=3"}
-{"task_id":"poem:81267","source_id":81267,"reason":"Fail: notes.term 不是原文子串: 五行俱下","detail":"kind=content; attempts=3"}
