@@ -205,3 +205,10 @@
 {"task_id":"poem:90086","source_id":90086,"reason":"Fail: rare_chars.char 不在原文: 毘","detail":"kind=content; attempts=3"}
 {"task_id":"poem:90308","source_id":90308,"reason":"Fail: rare_chars.char 不在原文: 僊","detail":"kind=content; attempts=3"}
 {"task_id":"poem:90309","source_id":90309,"reason":"Fail: rare_chars.char 不在原文: 僊","detail":"kind=content; attempts=3"}
+{"task_id":"poem:91037","source_id":91037,"reason":"Fail: rare_chars.char 不在原文: 扈","detail":"kind=content; attempts=3"}
+{"task_id":"poem:91038","source_id":91038,"reason":"Fail: rare_chars.char 不在原文: 扈","detail":"kind=content; attempts=3"}
+{"task_id":"poem:91069","source_id":91069,"reason":"Fail: rare_chars.char 不在原文: 啬","detail":"kind=content; attempts=3"}
+{"task_id":"poem:91105","source_id":91105,"reason":"Fail: rare_chars.char 不在原文: 倅","detail":"kind=content; attempts=3"}
+{"task_id":"poem:91107","source_id":91107,"reason":"Fail: rare_chars.char 不在原文: 倅","detail":"kind=content; attempts=3"}
+{"task_id":"poem:91145","source_id":91145,"reason":"Fail: rare_chars.char 不在原文: 谹","detail":"kind=content; attempts=3"}
+{"task_id":"poem:91146","source_id":91146,"reason":"Fail: rare_chars.char 不在原文: 谹","detail":"kind=content; attempts=3"}
