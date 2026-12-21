@@ -200,3 +200,8 @@
 {"task_id":"poem:89356","source_id":89356,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:89380","source_id":89380,"reason":"ValueError: no json object in response","detail":"kind=content; attempts=3"}
 {"task_id":"poem:89526","source_id":89526,"reason":"Fail: rare_chars.char 不在原文: 澉","detail":"kind=content; attempts=3"}
+{"task_id":"poem:89965","source_id":89965,"reason":"Fail: rare_chars.char 不在原文: 倅","detail":"kind=content; attempts=3"}
+{"task_id":"poem:89996","source_id":89996,"reason":"Fail: imagery_free 含原文外取值: ['掖门']","detail":"kind=content; attempts=3"}
+{"task_id":"poem:90086","source_id":90086,"reason":"Fail: rare_chars.char 不在原文: 毘","detail":"kind=content; attempts=3"}
+{"task_id":"poem:90308","source_id":90308,"reason":"Fail: rare_chars.char 不在原文: 僊","detail":"kind=content; attempts=3"}
+{"task_id":"poem:90309","source_id":90309,"reason":"Fail: rare_chars.char 不在原文: 僊","detail":"kind=content; attempts=3"}
