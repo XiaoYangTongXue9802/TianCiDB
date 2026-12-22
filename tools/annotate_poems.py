@@ -32,9 +32,10 @@ from annotate_authors import (  # noqa: E402
 )
 
 BATCH_SIZE = int(os.environ.get("TC_POEM_BATCH_SIZE", "500"))
-PROMPT_VERSION = "poem-v5"  # v1=000030-000045；v2 修 notes 证据与 evidence basis 矛盾；
+PROMPT_VERSION = "poem-v6"  # v1=000030-000045；v2 修 notes 证据与 evidence basis 矛盾；
 # v3 按数组元素计行+逐行原文提示+失败审计；v4 拆 A/B 意象（imagery_free 不受词表约束）；
-# v5 还原元曲 title 里的正文段（牌名・正文）+notes.term 允许取自标题+translation 空项提示
+# v5 还原元曲 title 里的正文段（牌名・正文）+notes.term 允许取自标题+translation 空项提示；
+# v6 定义「原文」= 原文行清单（不含标题本身），仅 notes.term 可取标题；rare_chars 明确不得取标题
 MAX_LINES = int(os.environ.get("TC_POEM_MAX_LINES", "40"))
 N_NOTES, N_FAMOUS, N_ALLUSIONS, N_RARE = 12, 5, 5, 8
 REQUEST_TIMEOUT = int(os.environ.get("TC_POEM_TIMEOUT", "90"))
@@ -53,6 +54,8 @@ notes, appreciation, famous_lines, difficulty, rare_chars, allusions, creation, 
 confidence
 
 字段规则：
+- 本提示中的「原文」一律指原文行清单（content 数组，以及元曲 title 里已还原的正文段），
+  不含标题本身；唯一例外是 notes[].term 可取自标题（见 notes 条）。
 - content_kind：只能取 {VOCAB(V.CONTENT_KINDS)}。按原文实际文体判断；赋、文、蒙学韵文、
   清言不要硬标成 诗。
 - themes：0–4 项，只能取 {VOCAB(V.THEMES)}。
@@ -82,8 +85,9 @@ confidence
 - famous_lines：0–{N_FAMOUS} 项，每项恰好 {{"text","meaning"}}；text 必须**逐字摘自原文**
   （一整句或一个完整分句），meaning ≤60 字说明妙处。没有公认名句就留空数组。
 - difficulty：1–5 的整数（1 最浅显，5 最难），按用典密度、生僻字、句法难度判断。
-- rare_chars：0–{N_RARE} 项，每项恰好 {{"char","pinyin","gloss"}}；char 必须是原文中出现
-  的**单个**生僻字，pinyin 给拼音（可带声调），gloss ≤20 字。common 字不要列。
+- rare_chars：0–{N_RARE} 项，每项恰好 {{"char","pinyin","gloss"}}；char 必须是原文行清单中
+  出现的**单个**生僻字（不得取标题；只在标题里的字不列），pinyin 给拼音（可带声调），
+  gloss ≤20 字。common 字不要列。
   这一项的证据最容易被漏：**每个 rare_chars 条目在 evidence 里都要有一条 /rare_chars/N**，
   basis=原文 且 sources 给 source_text，列了几条就要几条证据。
 - allusions：0–{N_ALLUSIONS} 项，每项恰好 {{"text","source","note"}}；text 必须**逐字摘自
