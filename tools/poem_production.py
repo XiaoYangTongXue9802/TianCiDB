@@ -144,7 +144,10 @@ def main():
         progressed = rank2 > rank
         log(f"batch {batch_id} exit={rc} elapsed={elapsed}s rank {rank} -> {rank2}")
 
-        if rc != 0 or not progressed:
+        aborted_with_progress = rc == 3 and progressed
+        if aborted_with_progress:
+            log(f"batch {batch_id} aborted mid-batch with progress; validating partial batch")
+        if not progressed or (rc != 0 and not aborted_with_progress):
             same_rank_tries += 1
             log(f"batch {batch_id} produced no progress (try {same_rank_tries})")
             if same_rank_tries >= 2:
@@ -158,18 +161,21 @@ def main():
         log(f"batch {batch_id} validate valid={v.get('valid')} "
             f"records={v.get('records')} errors={v.get('error_count')} "
             f"warnings={v.get('warning_count')}")
+        if not v.get("valid"):
+            log(f"batch {batch_id} validation failed; stopping for inspection")
+            break
         entry = None
         with open(MANIFEST, encoding="utf-8") as fh:
             for b in json.load(fh).get("batches", []):
                 if b.get("batch") == batch_id:
                     entry = b
+        if args.commit:
+            r = commit_batch(batch_id, entry.get("count") if entry else None)
+            log(f"batch {batch_id} git commit rc={r}")
         if entry and entry.get("aborted"):
             log(f"batch {batch_id} ABORTED reason={entry.get('stop_reason')}; "
                 f"backing off 600s")
             time.sleep(600)
-        if args.commit:
-            r = commit_batch(batch_id, entry.get("count") if entry else None)
-            log(f"batch {batch_id} git commit rc={r}")
         n_batches += 1
         if args.max_batches and n_batches >= args.max_batches:
             log(f"reached --max-batches {args.max_batches}; exiting")
