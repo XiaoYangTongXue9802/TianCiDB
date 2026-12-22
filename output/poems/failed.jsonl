@@ -1,2 +1,0 @@
-{"task_id":"poem:93422","source_id":93422,"reason":"Fail: rare_chars.char 不在原文: 夔","detail":"kind=content; attempts=3"}
-{"task_id":"poem:94533","source_id":94533,"reason":"systemic: HTTPError: HTTP Error 429: Too Many Requests","detail":"kind=systemic; attempts=3"}
