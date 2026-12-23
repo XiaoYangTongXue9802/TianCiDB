@@ -3,7 +3,7 @@
   "branch": "model/deepseek-v4.1-flash",
   "spec": "cloud-brief-v1.2",
   "created_at": "2026-12-09T00:20:45+08:00",
-  "updated_at": "2026-12-22T18:01:34+08:00",
+  "updated_at": "2026-12-23T10:32:00+08:00",
   "source": {
     "release": "source-v1",
     "poetry_sha256": "2c1650bb5d6adb05cfdcc8b753493aa456eb56e2ef0cc981ae5690934136cf90",
@@ -8983,6 +8983,55 @@
       "rate_limit_rate": 0.0,
       "aborted": false,
       "stop_reason": null
+    },
+    {
+      "batch": "000237",
+      "domain": "poem",
+      "kind": "retry",
+      "retry_of": [
+        "poem:94576",
+        "poem:94577",
+        "poem:94579",
+        "poem:94580",
+        "poem:94581",
+        "poem:94582",
+        "poem:94583",
+        "poem:94584",
+        "poem:94585",
+        "poem:94586",
+        "poem:94587",
+        "poem:94588"
+      ],
+      "prompt_version": "poem-v6",
+      "order": "id_asc",
+      "main_sync": "44c7aec",
+      "window": null,
+      "rank_start": null,
+      "rank_end": 93994,
+      "file": "output/poems/batches/batch-000237.jsonl.gz",
+      "count": 12,
+      "sha256": "20606c47b10a5363b682bb6fcb73d4fa6fd3571b6d85a3d8e4f2dd6382f065de",
+      "evidence_file": "output/poems/evidence/evidence-000237.jsonl.gz",
+      "evidence_count": 12,
+      "evidence_sha256": "b1ad843fefdada1843b78594b0d83f7960070513736718318922114952e42507",
+      "requested": 12,
+      "planned": 12,
+      "skipped_completed": 0,
+      "manual_skipped": 0,
+      "unattempted": 0,
+      "ok": 12,
+      "failed": 0,
+      "schema_failures": 0,
+      "schema_fail_rate": 0.0,
+      "reasoning_effort": "medium",
+      "max_tokens": null,
+      "workers": 2,
+      "elapsed_sec": 431.7,
+      "requests": 12,
+      "rate_limited_429": 0,
+      "rate_limit_rate": 0.0,
+      "aborted": false,
+      "stop_reason": null
     }
   ],
   "coverage": {
@@ -8992,10 +9041,10 @@
       "failed": 0
     },
     "poems": {
-      "requested": 93663,
-      "ok": 93663,
+      "requested": 93675,
+      "ok": 93675,
       "failed": 0,
-      "batches": 206
+      "batches": 207
     }
   },
   "failed": [],
