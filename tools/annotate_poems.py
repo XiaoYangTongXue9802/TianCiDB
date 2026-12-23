@@ -728,33 +728,25 @@ def main():
                               if b.get("batch") != batch_id]
         manifest["batches"].append(batch_entry)
         pb = [b for b in manifest["batches"] if b.get("domain") == "poem"]
-        if retry_ids is not None:
-            ok_ids = set()
-            for name in sorted(os.listdir(batches_root)):
-                if not name.endswith(".jsonl.gz"):
-                    continue
-                with gzip.open(os.path.join(batches_root, name), "rt",
-                               encoding="utf-8") as fh:
-                    for line in fh:
-                        if line.strip():
-                            ok_ids.add(json.loads(line)["task_id"])
-            failed_n = 0
-            if os.path.exists(failed_path):
-                with open(failed_path, encoding="utf-8") as fh:
-                    failed_n = sum(1 for ln in fh if ln.strip())
-            manifest["coverage"]["poems"] = {
-                "requested": len(ok_ids) + failed_n,
-                "ok": len(ok_ids),
-                "failed": failed_n,
-                "batches": len(pb),
-            }
-        else:
-            manifest["coverage"]["poems"] = {
-                "requested": sum(b.get("count", 0) + b.get("failed", 0) for b in pb),
-                "ok": sum(b.get("ok", 0) for b in pb),
-                "failed": sum(b.get("failed", 0) for b in pb),
-                "batches": len(pb),
-            }
+        ok_ids = set()
+        for name in sorted(os.listdir(batches_root)):
+            if not name.endswith(".jsonl.gz"):
+                continue
+            with gzip.open(os.path.join(batches_root, name), "rt",
+                           encoding="utf-8") as fh:
+                for line in fh:
+                    if line.strip():
+                        ok_ids.add(json.loads(line)["task_id"])
+        failed_n = 0
+        if os.path.exists(failed_path):
+            with open(failed_path, encoding="utf-8") as fh:
+                failed_n = sum(1 for ln in fh if ln.strip())
+        manifest["coverage"]["poems"] = {
+            "requested": len(ok_ids) + failed_n,
+            "ok": len(ok_ids),
+            "failed": failed_n,
+            "batches": len(pb),
+        }
         manifest["updated_at"] = now_iso()
         with open(mpath, "w", encoding="utf-8") as fh:
             json.dump(manifest, fh, ensure_ascii=False, indent=2)
