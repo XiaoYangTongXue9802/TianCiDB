@@ -58,3 +58,15 @@
 {"task_id":"poem:120961","source_id":120961,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:121422","source_id":121422,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
 {"task_id":"poem:125160","source_id":125160,"reason":"systemic: HTTPError: HTTP Error 504: Gateway Timeout","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126867","source_id":126867,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126868","source_id":126868,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126873","source_id":126873,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126874","source_id":126874,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126875","source_id":126875,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126876","source_id":126876,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126877","source_id":126877,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126878","source_id":126878,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126879","source_id":126879,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126880","source_id":126880,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126881","source_id":126881,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
+{"task_id":"poem:126882","source_id":126882,"reason":"systemic: HTTPError: HTTP Error 503: Service Unavailable","detail":"kind=systemic; attempts=3"}
