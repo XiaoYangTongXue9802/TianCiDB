@@ -5,9 +5,9 @@
   "last_batch": 302,
   "completed_task_ids": 13577,
   "next_author_id": null,
-  "next_poem_id": 126883,
-  "updated_at": "2026-12-26T00:38:35+08:00",
+  "next_poem_id": 126895,
+  "updated_at": "2026-12-29T14:17:50+08:00",
   "author_order": "poem_count_desc_id",
   "next_author_rank": 13577,
-  "next_poem_rank": 126262
+  "next_poem_rank": 126274
 }
