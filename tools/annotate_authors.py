@@ -43,7 +43,7 @@ TZ = timezone(timedelta(hours=8))
 MODEL_SLUG = "deepseek-v4.1-flash"
 AGENT = {"name": MODEL_SLUG, "model": MODEL_SLUG}
 BASE_URL = os.environ.get("TC_GATEWAY", "http://127.0.0.1:8002/v1")
-MODEL_ID = os.environ.get("TC_MODEL", "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free")
+MODEL_ID = os.environ.get("TC_MODEL", "om/chat")
 REASONING_EFFORT = "medium"
 # 输出长度交给 OmniRoute 管（模型侧 maxOutputTokenOverride=65536）；
 # 仅当显式设置 TC_MAX_TOKENS 时才在客户端限制（应急用）。
